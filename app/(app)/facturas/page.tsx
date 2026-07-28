@@ -1,0 +1,104 @@
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import { listarFacturas, type FacturaResumen } from '@/lib/api/facturas';
+import { TablaConPaginacion, type Columna } from '@/components/dominio/tabla-con-paginacion';
+import { SelloEstado } from '@/components/dominio/sello-estado';
+import { MontoDisplay } from '@/components/dominio/monto-display';
+import { FiltrosFactura } from './filtros';
+import { Plus, ArrowRight } from '@phosphor-icons/react/dist/ssr';
+
+interface PageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function sp(val: string | string[] | undefined): string | undefined {
+  return Array.isArray(val) ? val[0] : val;
+}
+
+const COLUMNAS: Columna<FacturaResumen>[] = [
+  { key: 'consecutivo', encabezado: 'N°' },
+  { key: 'clienteNombre', encabezado: 'Cliente' },
+  {
+    key: 'total',
+    encabezado: 'Total',
+    render: (f) => <MontoDisplay monto={f.total} moneda={f.moneda} />,
+  },
+  {
+    key: 'estado',
+    encabezado: 'Estado',
+    render: (f) => <SelloEstado estado={f.estado} />,
+  },
+  {
+    key: 'fechaEmision',
+    encabezado: 'Fecha',
+    render: (f) =>
+      new Date(f.fechaEmision).toLocaleDateString('es-CR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+      }),
+  },
+  {
+    key: 'acciones',
+    encabezado: '',
+    render: (f) => (
+      <Button asChild variant="ghost" size="sm" className="ml-auto flex">
+        <Link href={`/facturas/${f.id}`}>
+          <ArrowRight size={16} />
+        </Link>
+      </Button>
+    ),
+  },
+];
+
+export default async function FacturasPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+
+  const cursorsParam = sp(params.cursors);
+  const cursores = cursorsParam ? cursorsParam.split('.').filter(Boolean) : [];
+  const currentCursor = cursores.at(-1);
+
+  const estado = sp(params.estado);
+  const desde = sp(params.desde);
+  const hasta = sp(params.hasta);
+
+  const datos = await listarFacturas({
+    cursor: currentCursor,
+    estado: estado || undefined,
+    desde: desde || undefined,
+    hasta: hasta || undefined,
+  });
+
+  const filtrosActivos: Record<string, string> = {};
+  if (estado) filtrosActivos.estado = estado;
+  if (desde) filtrosActivos.desde = desde;
+  if (hasta) filtrosActivos.hasta = hasta;
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-2xl font-semibold text-tinta">Facturas</h1>
+        <Button asChild size="sm">
+          <Link href="/facturas/nueva">
+            <Plus size={16} className="mr-1.5" />
+            Nueva factura
+          </Link>
+        </Button>
+      </div>
+
+      <FiltrosFactura estado={estado} desde={desde} hasta={hasta} />
+
+      <TablaConPaginacion
+        columnas={COLUMNAS}
+        items={datos.items}
+        cursores={cursores}
+        nextCursor={datos.nextCursor}
+        filtrosActivos={filtrosActivos}
+        estadoVacio={{
+          mensaje: 'Aún no tiene facturas emitidas',
+          accion: { texto: 'Emitir la primera', href: '/facturas/nueva' },
+        }}
+      />
+    </div>
+  );
+}

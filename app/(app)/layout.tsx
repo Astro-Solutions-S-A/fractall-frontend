@@ -1,0 +1,38 @@
+import { redirect } from 'next/navigation';
+import { obtenerTokenSesion } from '@/lib/sesion';
+import { obtenerPerfil, obtenerMisEmpresas } from '@/lib/api/perfil';
+import { SesionProvider } from '@/components/providers/sesion-provider';
+import { Sidebar } from '@/components/layout/sidebar';
+import { Topbar } from '@/components/layout/topbar';
+import { Providers } from '@/app/providers';
+
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const accessToken = await obtenerTokenSesion();
+
+  if (!accessToken) {
+    redirect('/login');
+  }
+
+  const perfil = await obtenerPerfil(accessToken);
+
+  if (!perfil) {
+    // Cookie presente pero inválida — redirige a login
+    redirect('/login');
+  }
+
+  const empresas = await obtenerMisEmpresas(accessToken);
+
+  return (
+    <Providers>
+      <SesionProvider perfil={perfil} empresas={empresas}>
+        <div className="min-h-screen bg-papel flex">
+          <Sidebar />
+          <div className="flex-1 flex flex-col">
+            <Topbar />
+            <main className="flex-1 p-6">{children}</main>
+          </div>
+        </div>
+      </SesionProvider>
+    </Providers>
+  );
+}

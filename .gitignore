@@ -1,0 +1,23 @@
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Dependencias
+/node_modules/
+
+# Entorno — nunca versionar el .env real, solo .env.example
+.env
+.env.*.local
+
+# Tipos generados desde OpenAPI — se regeneran con `npm run generate:types`,
+# no se editan a mano ni se versionan como fuente de verdad.
+lib/api/tipos-generados.d.ts
+
+# Sistema
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Herramientas de desarrollo local
+.atl/

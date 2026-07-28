@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────
+# SNIPPET — no es un docker-compose.yml ejecutable por sí solo.
+#
+# Este bloque se agrega DENTRO del docker-compose.yml que ya existe en el
+# repositorio del backend (el que ya tiene los servicios app/postgres/vault/
+# reverse-proxy, sección 9.2 de arquitectura-facturacion-electronica-cr.md).
+# No cree un docker-compose.yml nuevo — fusione esto bajo la clave `services:`
+# ya existente.
+#
+# Asume que este repositorio (fractall-frontend) se clona/despliega como
+# subcarpeta `frontend/` junto al resto — de ahí `build: ./frontend`.
+# Si Dokploy lo despliega distinto, ajustar solo esa ruta.
+# ─────────────────────────────────────────────────────────────────────────
+
+services:
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - BACKEND_URL=http://app:8080          # nombre interno de Docker, nunca la URL pública
+      - COOKIE_SECRET=${COOKIE_SECRET}        # definida en el .env junto a ESTE docker-compose.yml, no en el .env del frontend
+    networks:
+      - red_publica      # el reverse-proxy necesita alcanzarlo
+      - red_interna       # necesita alcanzar `app` por su nombre de servicio
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 1G      # punto de partida — medir tras el primer despliegue real
+
+# ─────────────────────────────────────────────────────────────────────────
+# Recordatorio: agregar COOKIE_SECRET al .env que YA vive junto al
+# docker-compose.yml del backend (el mismo que tiene DB_PASSWORD, etc.).
+# Generar con: openssl rand -base64 32
+#
+# NO reutilizar el .env de este repo de frontend para esto — son dos
+# archivos .env distintos con propósitos distintos:
+#   - .env de este repo (fractall-frontend/.env): usado por `npm run dev`
+#     en desarrollo local, fuera de Docker.
+#   - .env junto al docker-compose.yml del backend: usado por Docker Compose
+#     para interpolar ${COOKIE_SECRET} en producción/staging.
+# ─────────────────────────────────────────────────────────────────────────

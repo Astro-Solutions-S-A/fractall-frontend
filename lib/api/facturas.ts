@@ -1,0 +1,133 @@
+import { fetchAutenticado } from '@/lib/api/fetch';
+
+export interface FacturaResumen {
+  id: string;
+  consecutivo: string;
+  clienteId: string;
+  clienteNombre: string;
+  ambienteHacienda: string;
+  moneda: 'CRC' | 'USD';
+  total: number;
+  estado: 'GENERADO' | 'FIRMADO' | 'ENVIADO' | 'ACEPTADO' | 'RECHAZADO';
+  ultimoResultadoConsulta: string | null;
+  fechaEmision: string;
+}
+
+export interface PaginaFacturas {
+  items: FacturaResumen[];
+  nextCursor: string | null;
+}
+
+export interface FiltrosFactura {
+  cursor?: string;
+  estado?: string;
+  clienteId?: string;
+  desde?: string;
+  hasta?: string;
+  limit?: number;
+}
+
+interface LineaFactura {
+  id: string;
+  productoId: string;
+  numeroLinea: number;
+  cantidad: number;
+  precioUnitario: number;
+  subtotal: number;
+  codigoCabysAplicado: string;
+  gravadoAplicado: boolean;
+  porcentajeImpuestoAplicado: number;
+  exoneracionId: string | null;
+  porcentajeExoneracionAplicado: number | null;
+  montoExoneracionAplicado: number | null;
+  tipoTransaccion: string | null;
+  unidadMedidaComercial: string | null;
+}
+
+interface MedioPago {
+  orden: number;
+  tipoMedioPago: string;
+  medioPagoOtros: string | null;
+  totalMedioPago: number;
+}
+
+interface OtroCargo {
+  orden: number;
+  tipoDocumentoOc: string | null;
+  nombreTercero: string | null;
+  detalle: string | null;
+  porcentajeOc: number | null;
+  montoCargo: number;
+}
+
+export interface FacturaDetalle {
+  id: string;
+  clienteId: string;
+  clienteNombre: string;
+  subtotal: number;
+  totalImpuesto: number;
+  total: number;
+  lineas: LineaFactura[];
+  comprobanteId: string | null;
+  ambienteHacienda: string;
+  tipoComprobante: string;
+  consecutivo: string;
+  claveNumerica: string;
+  estado: 'GENERADO' | 'FIRMADO' | 'ENVIADO' | 'ACEPTADO' | 'RECHAZADO';
+  fechaEmision: string;
+  condicionVentaOtros: string | null;
+  codigoActividadReceptor: string | null;
+  totalIvaDevuelto: number | null;
+  otrosCargos: OtroCargo[];
+  informacionReferencia: unknown[];
+  mediosPago: MedioPago[];
+  codigoRespuesta: string | null;
+  mensajeRespuesta: string | null;
+  fechaRespuesta: string | null;
+  ultimoResultadoConsulta: string | null;
+  intentosEnvio: number | null;
+}
+
+export async function obtenerFactura(id: string): Promise<FacturaDetalle | null> {
+  const res = await fetchAutenticado(`/facturas/${id}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Error al obtener factura: ${res.status}`);
+  return res.json();
+}
+
+export async function reenviarFactura(id: string): Promise<{
+  ok: boolean;
+  factura?: FacturaDetalle;
+  error?: string;
+}> {
+  const res = await fetchAutenticado(`/facturas/${id}/reenviar`, { method: 'POST' });
+  if (res.status === 409) {
+    const body = await res.json().catch(() => ({ mensaje: 'No se puede reenviar en el estado actual.' }));
+    return { ok: false, error: body.mensaje };
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ mensaje: 'Error al reenviar la factura.' }));
+    return { ok: false, error: body.mensaje };
+  }
+  const factura = await res.json();
+  return { ok: true, factura };
+}
+
+export async function listarFacturas(filtros: FiltrosFactura): Promise<PaginaFacturas> {
+  const params = new URLSearchParams();
+  if (filtros.cursor) params.set('cursor', filtros.cursor);
+  if (filtros.estado) params.set('estado', filtros.estado);
+  if (filtros.clienteId) params.set('clienteId', filtros.clienteId);
+  if (filtros.desde) params.set('desde', filtros.desde);
+  if (filtros.hasta) params.set('hasta', filtros.hasta);
+  if (filtros.limit) params.set('limit', String(filtros.limit));
+
+  const query = params.toString();
+  const res = await fetchAutenticado(`/facturas${query ? `?${query}` : ''}`);
+
+  if (!res.ok) {
+    return { items: [], nextCursor: null };
+  }
+
+  return res.json();
+}

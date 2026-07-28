@@ -14,15 +14,8 @@ export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const q = searchParams.get('q');
 
-  if (!q) {
-    return NextResponse.json(
-      { items: [], nextCursor: null },
-      { status: 400 }
-    );
-  }
-
   const backendParams = new URLSearchParams();
-  backendParams.set('q', q);
+  if (q) backendParams.set('q', q);
   backendParams.set('activo', 'true');
 
   const limit = searchParams.get('limit');
@@ -30,7 +23,7 @@ export async function GET(req: NextRequest) {
     const limitInt = parseInt(limit, 10);
     if (!isNaN(limitInt)) backendParams.set('limit', String(limitInt));
   } else {
-    backendParams.set('limit', '10');
+    backendParams.set('limit', q ? '10' : '5');
   }
 
   const res = await fetchAutenticado(`/catalogo/productos?${backendParams.toString()}`);

@@ -1,0 +1,14 @@
+# Sin esto, `docker build` copia TODO el directorio como contexto —
+# incluyendo .env con COOKIE_SECRET real si existe localmente. No es un
+# riesgo teórico: la etapa de build hace `COPY . .` (ver Dockerfile),
+# y sin este archivo, un .env presente en la máquina que construye la
+# imagen terminaría horneado dentro de ella.
+
+.env
+.env.*.local
+node_modules
+.next
+.git
+*.md
+!README.md
+npm-debug.log*

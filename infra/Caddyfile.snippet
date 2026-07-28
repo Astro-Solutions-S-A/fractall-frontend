@@ -1,0 +1,18 @@
+# ─────────────────────────────────────────────────────────────────────────
+# SNIPPET — agregar estos dos bloques al Caddyfile que ya existe junto al
+# docker-compose.yml del backend. Un solo Caddy sirve ambos dominios; no se
+# necesita una segunda instancia ni un segundo docker-compose.
+# ─────────────────────────────────────────────────────────────────────────
+
+# Backend — público TEMPORALMENTE, mientras se termina la v1 del frontend.
+# Al cerrar esa fase: quitar este bloque completo y mover `app` a
+# red_interna exclusivamente en docker-compose.yml — sin tocar el bloque
+# de fractall.astro-solutions.net de abajo.
+frac-stag.astro-solutions.net {
+    reverse_proxy app:8080
+}
+
+# Frontend — Next.js, el único punto de entrada público permanente.
+fractall.astro-solutions.net {
+    reverse_proxy frontend:3000
+}

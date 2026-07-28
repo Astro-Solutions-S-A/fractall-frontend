@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Las fuentes (Bricolage Grotesque, Karla, IBM Plex Mono) se cargan vía
+  next/font en app/layout.tsx, no aquí — next/font expone las variables
+  --font-bricolage, --font-karla, --font-ibm-plex-mono que tailwind.config.ts
+  ya referencia. Ver docs/frontend-disenno.md, sección 3.
+*/
+
+@layer base {
+  :root {
+    /* shadcn CSS variables — mapeadas a tokens de docs/frontend-disenno.md.
+       Un solo sistema de color: estos valores son exactamente nuestros tokens. */
+    --background: 42 43% 93%;           /* papel #F5F1E8 */
+    --foreground: 30 15% 15%;           /* tinta #2B2620 */
+    --card: 44 67% 97%;                 /* lino #FBF9F4 */
+    --card-foreground: 30 15% 15%;      /* tinta */
+    --popover: 44 67% 97%;              /* lino */
+    --popover-foreground: 30 15% 15%;   /* tinta */
+    --primary: 36 60% 45%;              /* cosecha #B9862F */
+    --primary-foreground: 44 67% 97%;   /* lino */
+    --secondary: 155 24% 32%;           /* musgo #3F6656 */
+    --secondary-foreground: 44 67% 97%; /* lino */
+    --muted: 38 30% 83%;                /* arena #E2D9C7 */
+    --muted-foreground: 32 11% 37%;     /* grafito #6B6255 */
+    --accent: 38 30% 83%;               /* arena */
+    --accent-foreground: 30 15% 15%;    /* tinta */
+    --destructive: 4 48% 48%;           /* rechazado #B54A3F */
+    --destructive-foreground: 44 67% 97%; /* lino */
+    --border: 38 30% 83%;               /* arena */
+    --input: 38 30% 83%;                /* arena */
+    --ring: 36 60% 45%;                 /* cosecha */
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
