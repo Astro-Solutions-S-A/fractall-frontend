@@ -99,7 +99,7 @@ export async function listarClientes(
 
   const query = params.toString();
   const res = await fetchAutenticado(
-    `/clientes${query ? `?${query}` : ''}`
+    `/catalogo/clientes${query ? `?${query}` : ''}`
   );
 
   if (!res.ok) {
@@ -112,7 +112,7 @@ export async function listarClientes(
 export async function obtenerCliente(
   id: string
 ): Promise<ClienteResponse | null> {
-  const res = await fetchAutenticado(`/clientes/${id}`);
+  const res = await fetchAutenticado(`/catalogo/clientes/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Error al obtener cliente: ${res.status}`);
   return res.json();
@@ -121,7 +121,7 @@ export async function obtenerCliente(
 export async function crearCliente(
   input: ClienteInput
 ): Promise<ResultadoMutacion<{ id: string }>> {
-  const res = await fetchAutenticado('/clientes', {
+  const res = await fetchAutenticado('/catalogo/clientes', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -143,7 +143,7 @@ export async function actualizarCliente(
   id: string,
   input: ClienteInput
 ): Promise<ResultadoMutacion> {
-  const res = await fetchAutenticado(`/clientes/${id}`, {
+  const res = await fetchAutenticado(`/catalogo/clientes/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -167,7 +167,7 @@ export async function listarExoneraciones(
 
   const query = params.toString();
   const res = await fetchAutenticado(
-    `/clientes/${clienteId}/exoneraciones${query ? `?${query}` : ''}`
+    `/catalogo/clientes/${clienteId}/exoneraciones${query ? `?${query}` : ''}`
   );
 
   if (!res.ok) return [];
@@ -178,7 +178,7 @@ export async function crearExoneracion(
   clienteId: string,
   input: CrearExoneracionInput
 ): Promise<ResultadoMutacion<ClienteExoneracionResponse>> {
-  const res = await fetchAutenticado(`/clientes/${clienteId}/exoneraciones`, {
+  const res = await fetchAutenticado(`/catalogo/clientes/${clienteId}/exoneraciones`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
@@ -199,7 +199,7 @@ export async function crearExoneracion(
 export async function desactivarExoneracion(
   id: string
 ): Promise<ResultadoMutacion> {
-  const res = await fetchAutenticado(`/clientes/exoneraciones/${id}/desactivar`, {
+  const res = await fetchAutenticado(`/catalogo/exoneraciones/${id}/desactivar`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
   });
