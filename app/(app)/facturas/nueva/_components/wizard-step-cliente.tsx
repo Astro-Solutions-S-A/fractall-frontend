@@ -14,6 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -119,7 +120,7 @@ export function WizardStepCliente({ state, dispatch }: WizardStepClienteProps) {
 
         {/* ── Cliente selector ── */}
         <div className="space-y-2">
-          <FormLabel>Cliente *</FormLabel>
+          <Label>Cliente *</Label>
           <BuscadorCliente onSeleccionar={handleClienteSeleccionado} />
           {form.formState.errors.clienteId && (
             <p className="text-sm font-medium text-destructive">
