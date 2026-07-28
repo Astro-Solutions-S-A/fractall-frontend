@@ -1,15 +1,21 @@
 # ── Etapa 1: dependencias ──────────────────────────────────────────────
 FROM node:22-alpine AS deps
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
 
 # ── Etapa 2: build ──────────────────────────────────────────────────────
 FROM node:22-alpine AS build
 WORKDIR /app
+
+RUN corepack enable && corepack prepare pnpm@latest --activate
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN pnpm build
 
 # ── Etapa 3: runtime — imagen mínima vía output standalone de Next.js ──
 FROM node:22-alpine AS runtime
