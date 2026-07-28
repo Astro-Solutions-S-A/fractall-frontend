@@ -61,7 +61,7 @@ export function WizardStepConfirmacion({ state, dispatch }: WizardStepConfirmaci
   // Derived totals
   const subtotal = calcularSubtotalFactura(state.lineas);
   const iva = calcularIvaTotal(state.lineas);
-  const total = calcularTotalFactura(state.lineas);
+  const total = calcularTotalFactura(state.lineas, state.otrosCargos);
 
   // ---------------------------------------------------------------------------
   // Emit

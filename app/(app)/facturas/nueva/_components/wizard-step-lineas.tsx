@@ -33,7 +33,7 @@ export function WizardStepLineas({ state, dispatch }: WizardStepLineasProps) {
 
   const subtotal = React.useMemo(() => calcularSubtotalFactura(state.lineas), [state.lineas]);
   const ivaEstimado = React.useMemo(() => calcularIvaTotal(state.lineas), [state.lineas]);
-  const totalEstimado = React.useMemo(() => calcularTotalFactura(state.lineas), [state.lineas]);
+  const totalEstimado = React.useMemo(() => calcularTotalFactura(state.lineas, state.otrosCargos), [state.lineas, state.otrosCargos]);
 
   function handleSiguiente() {
     const result = schemaPaso2.safeParse({ lineas: state.lineas });

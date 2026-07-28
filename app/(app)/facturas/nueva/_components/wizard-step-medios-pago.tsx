@@ -94,7 +94,7 @@ export function WizardStepMediosPago({ state, dispatch }: WizardStepMediosPagoPr
   const [errores, setErrores] = React.useState<Record<string, string>>({});
 
   // Derived totals
-  const totalFactura = React.useMemo(() => calcularTotalFactura(state.lineas), [state.lineas]);
+  const totalFactura = React.useMemo(() => calcularTotalFactura(state.lineas, state.otrosCargos), [state.lineas, state.otrosCargos]);
   const sumaMediosPago = React.useMemo(
     () => calcularTotalMediosPago(mediosPago),
     [mediosPago]

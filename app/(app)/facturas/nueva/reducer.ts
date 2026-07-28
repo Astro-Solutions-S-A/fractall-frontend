@@ -255,9 +255,10 @@ export function calcularIvaTotal(lineas: LineaWizard[]): number {
   return lineas.reduce((sum, l) => sum + calcularIvaLinea(l), 0);
 }
 
-/** Grand total: subtotal + IVA (estimate) */
-export function calcularTotalFactura(lineas: LineaWizard[]): number {
-  return calcularSubtotalFactura(lineas) + calcularIvaTotal(lineas);
+/** Grand total: subtotal + IVA (estimate) + otros cargos */
+export function calcularTotalFactura(lineas: LineaWizard[], otrosCargos: OtroCargoWizard[] = []): number {
+  const totalOtrosCargos = otrosCargos.reduce((sum, c) => sum + (c.montoCargo ?? 0), 0);
+  return calcularSubtotalFactura(lineas) + calcularIvaTotal(lineas) + totalOtrosCargos;
 }
 
 /** Sum of all payment method amounts */
