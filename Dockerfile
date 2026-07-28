@@ -23,9 +23,10 @@ COPY --from=build --chown=nextjs:nextjs /app/public ./public
 
 USER nextjs
 
-EXPOSE 3000
+ENV PORT=3355
+EXPOSE 3355
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-    CMD wget -qO- http://localhost:3000/api/health || exit 1
+    CMD wget -qO- http://localhost:3355/api/health || exit 1
 
 CMD ["node", "server.js"]
