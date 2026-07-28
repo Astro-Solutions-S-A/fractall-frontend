@@ -2,7 +2,6 @@
 import type { Control } from 'react-hook-form';
 import {
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -18,9 +17,9 @@ interface BloqueUbicacionProps {
 export function BloqueUbicacion({ control }: BloqueUbicacionProps) {
   return (
     <div className="space-y-4">
-      <FormDescription>
+      <p className="text-sm text-muted-foreground">
         Bloque de ubicación: deben completarse los cuatro campos juntos, o ninguno.
-      </FormDescription>
+      </p>
 
       <div className="grid grid-cols-2 gap-4">
         <FormField
