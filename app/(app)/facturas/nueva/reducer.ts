@@ -90,6 +90,7 @@ export type WizardAction =
   | { type: 'ADD_LINEA' }
   | { type: 'REMOVE_LINEA'; index: number }
   | { type: 'SET_MEDIOS_PAGO'; mediosPago: MedioPagoWizard[] }
+  | { type: 'SET_OTROS_CARGOS'; otrosCargos: OtroCargoWizard[] }
   | { type: 'ADD_OTRO_CARGO'; otroCargo: OtroCargoWizard }
   | { type: 'REMOVE_OTRO_CARGO'; index: number }
   | { type: 'SET_ERROR_SERVIDOR'; error: ErrorWizard }
@@ -203,6 +204,9 @@ export function wizardReducer(state: WizardState, action: WizardAction): WizardS
 
     case 'SET_MEDIOS_PAGO':
       return { ...state, mediosPago: action.mediosPago };
+
+    case 'SET_OTROS_CARGOS':
+      return { ...state, otrosCargos: action.otrosCargos };
 
     case 'ADD_OTRO_CARGO':
       return { ...state, otrosCargos: [...state.otrosCargos, action.otroCargo] };
@@ -343,3 +347,57 @@ export const schemaPaso2 = z.object({
 });
 
 export type SchemaPaso2Values = z.infer<typeof schemaPaso2>;
+
+// ---------------------------------------------------------------------------
+// Step 3 Zod schema — medios de pago and otros cargos
+// ---------------------------------------------------------------------------
+
+const schemaMedioPago = z
+  .object({
+    tipoMedioPago: z.string().min(1, 'Seleccioná un tipo de medio de pago'),
+    medioPagoOtros: z.string().optional(),
+    totalMedioPago: z
+      .number({ invalid_type_error: 'Requerido' })
+      .min(0, 'No puede ser negativo'),
+  })
+  .superRefine((data, ctx) => {
+    if (data.tipoMedioPago === '99' && !data.medioPagoOtros?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['medioPagoOtros'],
+        message: 'Requerido cuando el tipo es "Otros"',
+      });
+    }
+  });
+
+const schemaOtroCargo = z
+  .object({
+    tipoDocumentoOc: z.string().min(1, 'Seleccioná un tipo de documento'),
+    tipoDocumentoOtros: z.string().optional(),
+    detalle: z.string().optional(),
+    montoCargo: z
+      .number({ invalid_type_error: 'Requerido' })
+      .min(0, 'No puede ser negativo'),
+    nombreTercero: z.string().optional(),
+    identificacionTipo: z.string().optional(),
+    identificacionNumero: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.tipoDocumentoOc === '99' && !data.tipoDocumentoOtros?.trim()) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['tipoDocumentoOtros'],
+        message: 'Requerido cuando el tipo es "Otros"',
+      });
+    }
+  });
+
+export const schemaPaso3 = z.object({
+  mediosPago: z
+    .array(schemaMedioPago)
+    .min(1, 'Debe agregar al menos un medio de pago')
+    .max(4, 'Máximo 4 medios de pago'),
+  otrosCargos: z.array(schemaOtroCargo).optional(),
+});
+
+export type SchemaPaso3Values = z.infer<typeof schemaPaso3>;

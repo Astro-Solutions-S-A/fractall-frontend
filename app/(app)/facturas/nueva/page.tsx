@@ -5,6 +5,8 @@ import * as React from 'react';
 import { wizardReducer, INITIAL_STATE } from './reducer';
 import { WizardStepCliente } from './_components/wizard-step-cliente';
 import { WizardStepLineas } from './_components/wizard-step-lineas';
+import { WizardStepMediosPago } from './_components/wizard-step-medios-pago';
+import { WizardStepConfirmacion } from './_components/wizard-step-confirmacion';
 
 // ---------------------------------------------------------------------------
 // Step indicator
@@ -116,14 +118,10 @@ export default function NuevaFacturaPage() {
           <WizardStepLineas state={state} dispatch={dispatch} />
         )}
         {state.paso === 3 && (
-          <div className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            Paso 3 — próximamente
-          </div>
+          <WizardStepMediosPago state={state} dispatch={dispatch} />
         )}
         {state.paso === 4 && (
-          <div className="rounded-md border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            Paso 4 — próximamente
-          </div>
+          <WizardStepConfirmacion state={state} dispatch={dispatch} />
         )}
       </div>
     </div>
