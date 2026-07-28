@@ -1,0 +1,44 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Docker Compose — fractall-frontend
+#
+# USO:
+#   1. Copiar .env.example → .env y completar los valores.
+#   2. Levantar el backend primero (docker compose up en el repo del backend).
+#   3. docker compose up --build
+#
+# PRODUCCIÓN:
+#   No usar este archivo en producción. Ver infra/docker-compose.frontend.snippet.yml
+#   y fusionarlo en el compose del backend (que ya tiene Caddy + Vault + Postgres).
+#
+# BACKEND_URL:
+#   Si el backend corre como contenedor en la misma red → http://app:8080 (default).
+#   Si corre en el host sin Docker → http://host.docker.internal:8088
+#   Sobrescribir vía la variable BACKEND_URL en el .env.
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+  frontend:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3355:3355"
+    environment:
+      - NODE_ENV=production
+      - BACKEND_URL=${BACKEND_URL:-http://app:8080}
+      - COOKIE_SECRET=${COOKIE_SECRET}
+    networks:
+      - red_interna
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3355/api/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+networks:
+  # Red compartida con el backend. Se asume que ya existe porque el compose
+  # del backend la creó primero. Si el nombre difiere (Docker prefija con el
+  # nombre del proyecto), ajustar COMPOSE_PROJECT_NAME o la clave `name:` abajo.
+  red_interna:
+    external: true
+    name: ${COMPOSE_NETWORK_NAME:-fractall_red_interna}
