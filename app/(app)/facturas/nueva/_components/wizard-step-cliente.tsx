@@ -88,14 +88,33 @@ export function WizardStepCliente({ state, dispatch }: WizardStepClienteProps) {
     dispatch({ type: 'SET_CONDICION_VENTA', condicionVenta: value });
   }
 
-  function handleMonedaChange(value: string) {
+  const [cargandoTipoCambio, setCargandoTipoCambio] = React.useState(false);
+
+  async function handleMonedaChange(value: string) {
     const moneda = value as 'CRC' | 'USD';
-    const tipoCambio = moneda === 'CRC' ? 1.0 : form.getValues('tipoCambio');
     form.setValue('moneda', moneda, { shouldValidate: true });
+
     if (moneda === 'CRC') {
       form.setValue('tipoCambio', 1.0, { shouldValidate: false });
+      dispatch({ type: 'SET_MONEDA', moneda, tipoCambio: 1.0 });
+      return;
     }
-    dispatch({ type: 'SET_MONEDA', moneda, tipoCambio });
+
+    // USD: prefill from Hacienda API, keep editable
+    dispatch({ type: 'SET_MONEDA', moneda, tipoCambio: form.getValues('tipoCambio') });
+    setCargandoTipoCambio(true);
+    try {
+      const res = await fetch('/api/tipo-cambio');
+      if (res.ok) {
+        const { valor } = await res.json() as { valor: number };
+        form.setValue('tipoCambio', valor, { shouldValidate: true });
+        dispatch({ type: 'SET_MONEDA', moneda, tipoCambio: valor });
+      }
+    } catch {
+      // non-blocking: user can enter manually
+    } finally {
+      setCargandoTipoCambio(false);
+    }
   }
 
   function onSubmit(values: SchemaPaso1Values) {
@@ -274,7 +293,11 @@ export function WizardStepCliente({ state, dispatch }: WizardStepClienteProps) {
                 />
               </FormControl>
               {monedaWatch === 'USD' && (
-                <FormDescription>Rango esperado: ₡400 – ₡700 por USD</FormDescription>
+                <FormDescription>
+                  {cargandoTipoCambio
+                    ? 'Cargando tipo de cambio de Hacienda...'
+                    : 'Prefillado desde Hacienda · Rango esperado: ₡400 – ₡700 por USD · Editable'}
+                </FormDescription>
               )}
               <FormMessage />
             </FormItem>

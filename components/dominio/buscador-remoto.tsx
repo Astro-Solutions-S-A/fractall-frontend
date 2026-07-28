@@ -59,13 +59,12 @@ export function BuscadorRemoto<T>({
   const { data, isFetching, isError } = useQuery<T[], Error>({
     queryKey: [queryKey, debouncedQuery],
     queryFn: () => buscar(debouncedQuery),
-    enabled: debouncedQuery.length >= 1,
+    enabled: open,
     staleTime: 60_000,
     retry: false,
   });
 
   const resultados: T[] = data ?? [];
-  const mostrarPrompt = debouncedQuery.length === 0 && query.length === 0;
 
   function handleSelect(item: T) {
     const etiqueta = obtenerEtiqueta(item);
@@ -120,13 +119,8 @@ export function BuscadorRemoto<T>({
             onValueChange={setQuery}
           />
           <CommandList>
-            {/* Prompt to type */}
-            {mostrarPrompt && (
-              <CommandEmpty>Escribí para buscar.</CommandEmpty>
-            )}
-
             {/* Loading */}
-            {isFetching && debouncedQuery.length >= 1 && (
+            {isFetching && (
               <div className="flex items-center gap-2 px-4 py-3 text-sm text-muted-foreground">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 Buscando...
@@ -139,7 +133,7 @@ export function BuscadorRemoto<T>({
             )}
 
             {/* Sin resultados — DISTINCT from error */}
-            {!isFetching && !isError && debouncedQuery.length >= 1 && resultados.length === 0 && (
+            {!isFetching && !isError && resultados.length === 0 && (
               <CommandEmpty>{mensajeSinResultados}</CommandEmpty>
             )}
 
