@@ -20,6 +20,11 @@ export async function accionRegistro(
     razonSocial: formData.get('razonSocial') as string,
   };
 
+  const confirmarPassword = formData.get('confirmarPassword') as string;
+  if (raw.password !== confirmarPassword) {
+    return { campo: 'confirmarPassword', mensaje: 'Las contraseñas no coinciden' };
+  }
+
   const parsed = registroSchema.safeParse(raw);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];

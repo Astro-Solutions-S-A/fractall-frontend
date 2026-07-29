@@ -1,17 +1,30 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useActionState } from 'react';
+import { Eye, EyeOff, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { accionRegistro, type EstadoRegistro } from './actions';
+
+const REGLAS_PASSWORD = [
+  { label: 'Mínimo 8 caracteres', test: (p: string) => p.length >= 8 },
+  { label: 'Una mayúscula', test: (p: string) => /[A-Z]/.test(p) },
+  { label: 'Un número', test: (p: string) => /[0-9]/.test(p) },
+  { label: 'Un carácter especial', test: (p: string) => /[^a-zA-Z0-9]/.test(p) },
+];
 
 export default function RegistroPage() {
   const [estado, formAction, isPending] = useActionState<EstadoRegistro | null, FormData>(
     accionRegistro,
     null
   );
+
+  const [password, setPassword] = useState('');
+  const [mostrarPassword, setMostrarPassword] = useState(false);
+  const [mostrarConfirmar, setMostrarConfirmar] = useState(false);
 
   if (estado?.exito) {
     return (
@@ -53,15 +66,72 @@ export default function RegistroPage() {
 
         <div className="space-y-1">
           <Label htmlFor="password">Contraseña</Label>
-          <Input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={8}
-          />
+          <div className="relative">
+            <Input
+              id="password"
+              name="password"
+              type={mostrarPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setMostrarPassword(v => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-grafito hover:text-tinta"
+              aria-label={mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            >
+              {mostrarPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+
+          {password.length > 0 && (
+            <ul className="mt-2 space-y-1">
+              {REGLAS_PASSWORD.map(({ label, test }) => {
+                const cumple = test(password);
+                return (
+                  <li
+                    key={label}
+                    className={`flex items-center gap-1.5 text-xs ${
+                      cumple ? 'text-estado-aceptado' : 'text-grafito'
+                    }`}
+                  >
+                    {cumple ? <Check size={12} /> : <X size={12} />}
+                    {label}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
           {estado?.campo === 'password' && (
+            <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
+          )}
+        </div>
+
+        <div className="space-y-1">
+          <Label htmlFor="confirmarPassword">Confirmar contraseña</Label>
+          <div className="relative">
+            <Input
+              id="confirmarPassword"
+              name="confirmarPassword"
+              type={mostrarConfirmar ? 'text' : 'password'}
+              autoComplete="new-password"
+              required
+              className="pr-10"
+            />
+            <button
+              type="button"
+              onClick={() => setMostrarConfirmar(v => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-grafito hover:text-tinta"
+              aria-label={mostrarConfirmar ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            >
+              {mostrarConfirmar ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
+          {estado?.campo === 'confirmarPassword' && (
             <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
           )}
         </div>
