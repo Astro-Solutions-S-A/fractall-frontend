@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,6 +53,13 @@ export default function LoginPage() {
           {isPending ? 'Ingresando...' : 'Ingresar'}
         </Button>
       </form>
+
+      <p className="text-center text-sm text-grafito">
+        ¿No tenés cuenta?{' '}
+        <Link href="/registro" className="text-cosecha underline-offset-4 hover:underline">
+          Registrate
+        </Link>
+      </p>
     </div>
   );
 }
