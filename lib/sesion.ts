@@ -39,11 +39,13 @@ export async function obtenerTokenMfaPendiente(): Promise<string | undefined> {
   return store.get(COOKIE_MFA_PENDING)?.value;
 }
 
-export async function establecerSesionCompleta(accessToken: string, refreshToken: string, empresaId: string) {
+export async function establecerSesionCompleta(accessToken: string, refreshToken: string | null, empresaId: string) {
   const store = await cookies();
   store.set(COOKIE_SESSION, accessToken, { ...BASE_COOKIE_OPTIONS, maxAge: 60 * 15 });
-  store.set(COOKIE_REFRESH, refreshToken, { ...BASE_COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 });
-  store.set(COOKIE_EMPRESA, empresaId, { ...BASE_COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 30 });
+  if (refreshToken) {
+    store.set(COOKIE_REFRESH, refreshToken, { ...BASE_COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 7 }); // 604800s — confirmado: RefreshTokenService.java:39
+  }
+  store.set(COOKIE_EMPRESA, empresaId, { ...BASE_COOKIE_OPTIONS, maxAge: 60 * 60 * 24 * 7 });
 }
 
 export async function establecerTokenSeleccionTenant(token: string) {

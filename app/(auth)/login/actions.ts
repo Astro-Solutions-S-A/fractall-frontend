@@ -47,7 +47,7 @@ export async function accionLogin(
   // Caso 2: MFA pendiente
   if ('tokenMfaPendiente' in datos) {
     await establecerTokenMfaPendiente(datos.tokenMfaPendiente);
-    redirect('/mfa/verificar');
+    redirect(datos.requiereEnrolamiento ? '/mfa/enrolar' : '/mfa/verificar');
   }
 
   // Caso 3: login directo (accessToken + refreshToken)
