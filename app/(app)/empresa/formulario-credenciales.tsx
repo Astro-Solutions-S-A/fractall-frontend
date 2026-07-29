@@ -16,9 +16,17 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { accionConfigurarCredenciales } from './actions';
 
 const CredencialesSchema = z.object({
+  ambiente: z.enum(['SANDBOX', 'PRODUCCION'], { required_error: 'Requerido' }),
   usuarioHacienda: z.string().min(1, 'Requerido').max(255, 'Máximo 255 caracteres'),
   password: z.string().min(1, 'Requerido'),
 });
@@ -31,6 +39,7 @@ export function FormularioCredenciales() {
   const form = useForm<CredencialesFormValues>({
     resolver: zodResolver(CredencialesSchema),
     defaultValues: {
+      ambiente: 'SANDBOX',
       usuarioHacienda: '',
       password: '',
     },
@@ -41,7 +50,6 @@ export function FormularioCredenciales() {
     try {
       const result = await accionConfigurarCredenciales(values);
 
-      // Clear password from form state immediately after action completes
       form.resetField('password');
 
       if (result && 'error' in result) {
@@ -74,6 +82,28 @@ export function FormularioCredenciales() {
 
         <FormField
           control={form.control}
+          name="ambiente"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Ambiente</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccione un ambiente" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="SANDBOX">Sandbox</SelectItem>
+                  <SelectItem value="PRODUCCION">Producción</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
           name="usuarioHacienda"
           render={({ field }) => (
             <FormItem>
@@ -81,7 +111,7 @@ export function FormularioCredenciales() {
               <FormControl>
                 <Input
                   autoComplete="off"
-                  placeholder="Usuario del ATV (sandbox)"
+                  placeholder="Usuario del ATV"
                   {...field}
                 />
               </FormControl>
@@ -100,7 +130,7 @@ export function FormularioCredenciales() {
                 <Input
                   type="password"
                   autoComplete="off"
-                  placeholder="Contraseña del ATV (sandbox)"
+                  placeholder="Contraseña del ATV"
                   {...field}
                 />
               </FormControl>

@@ -34,9 +34,12 @@ export interface ActualizarDatosFiscalesInput {
   email?: string;
 }
 
+export type AmbienteHacienda = 'SANDBOX' | 'PRODUCCION';
+
 export interface ConfigurarCredencialesInput {
   usuarioHacienda: string;
   password: string;
+  ambiente: AmbienteHacienda;
 }
 
 export interface EmpresaError {
@@ -100,6 +103,24 @@ export async function configurarCredenciales(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
+  });
+
+  if (res.ok) return { ok: true, data: undefined };
+
+  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  return {
+    ok: false,
+    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+  };
+}
+
+export async function cambiarAmbiente(
+  ambiente: AmbienteHacienda
+): Promise<ResultadoEmpresa> {
+  const res = await fetchAutenticado('/empresa/ambiente', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ambiente }),
   });
 
   if (res.ok) return { ok: true, data: undefined };

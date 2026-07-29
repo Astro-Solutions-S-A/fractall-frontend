@@ -1,8 +1,10 @@
 import { obtenerEmpresa } from '@/lib/api/empresa';
+import type { AmbienteHacienda } from '@/lib/api/empresa';
 import { BadgeEstadoEmpresa } from './badge-estado-empresa';
 import { FormularioDatosFiscales } from './formulario-datos-fiscales';
 import { UploadCertificado } from './upload-certificado';
 import { FormularioCredenciales } from './formulario-credenciales';
+import { SelectorAmbiente } from './selector-ambiente';
 
 export default async function EmpresaPage() {
   const empresa = await obtenerEmpresa();
@@ -51,9 +53,21 @@ export default async function EmpresaPage() {
 
           <section className="space-y-4">
             <div>
+              <h2 className="font-display text-lg font-semibold text-tinta">Ambiente de facturación</h2>
+              <p className="text-sm text-grafito mt-1">
+                Seleccione si opera en sandbox (pruebas) o producción.
+              </p>
+            </div>
+            <SelectorAmbiente ambienteActual={empresa.ambienteHacienda as AmbienteHacienda | undefined} />
+          </section>
+
+          <div className="border-t border-arena" />
+
+          <section className="space-y-4">
+            <div>
               <h2 className="font-display text-lg font-semibold text-tinta">Credenciales de Hacienda</h2>
               <p className="text-sm text-grafito mt-1">
-                Configure su acceso al ATV de Hacienda (ambiente sandbox).
+                Configure su acceso al ATV de Hacienda para el ambiente seleccionado.
               </p>
             </div>
             <FormularioCredenciales />
