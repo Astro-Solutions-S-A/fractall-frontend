@@ -2,8 +2,7 @@ import { obtenerEmpresa } from '@/lib/api/empresa';
 import type { AmbienteHacienda } from '@/lib/api/empresa';
 import { BadgeEstadoEmpresa } from './badge-estado-empresa';
 import { FormularioDatosFiscales } from './formulario-datos-fiscales';
-import { UploadCertificado } from './upload-certificado';
-import { FormularioCredenciales } from './formulario-credenciales';
+import { FormularioConfiguracionHacienda } from './formulario-configuracion-hacienda';
 import { SelectorAmbiente } from './selector-ambiente';
 
 export default async function EmpresaPage() {
@@ -41,21 +40,9 @@ export default async function EmpresaPage() {
 
           <section className="space-y-4">
             <div>
-              <h2 className="font-display text-lg font-semibold text-tinta">Certificado digital</h2>
+              <h2 className="font-display text-lg font-semibold text-tinta">Ambiente activo</h2>
               <p className="text-sm text-grafito mt-1">
-                Cargue el archivo .p12 de su firma digital. El estado de su empresa se actualizará automáticamente.
-              </p>
-            </div>
-            <UploadCertificado tieneCertificado={empresa.tieneCertificado} />
-          </section>
-
-          <div className="border-t border-arena" />
-
-          <section className="space-y-4">
-            <div>
-              <h2 className="font-display text-lg font-semibold text-tinta">Ambiente de facturación</h2>
-              <p className="text-sm text-grafito mt-1">
-                Seleccione si opera en sandbox (pruebas) o producción.
+                Cambie el ambiente de facturación en uso sin tocar las credenciales.
               </p>
             </div>
             <SelectorAmbiente ambienteActual={empresa.ambienteHacienda as AmbienteHacienda | undefined} />
@@ -65,12 +52,15 @@ export default async function EmpresaPage() {
 
           <section className="space-y-4">
             <div>
-              <h2 className="font-display text-lg font-semibold text-tinta">Credenciales de Hacienda</h2>
+              <h2 className="font-display text-lg font-semibold text-tinta">Configuración de Hacienda</h2>
               <p className="text-sm text-grafito mt-1">
-                Configure su acceso al ATV de Hacienda para el ambiente seleccionado.
+                Seleccione el ambiente y configure el certificado digital y las credenciales ATV.
               </p>
             </div>
-            <FormularioCredenciales />
+            <FormularioConfiguracionHacienda
+              tieneCertificado={empresa.tieneCertificado}
+              ambienteActual={empresa.ambienteHacienda as AmbienteHacienda | undefined}
+            />
           </section>
         </>
       )}

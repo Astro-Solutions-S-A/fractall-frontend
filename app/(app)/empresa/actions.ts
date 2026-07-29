@@ -6,9 +6,8 @@ import {
   configurarCredenciales,
   cambiarAmbiente,
 } from '@/lib/api/empresa';
-import type { EmpresaError, AmbienteHacienda } from '@/lib/api/empresa';
+import type { EmpresaError, AmbienteHacienda, ConfigurarCredencialesInput } from '@/lib/api/empresa';
 import type { DatosFiscalesFormValues } from './formulario-datos-fiscales';
-import type { CredencialesFormValues } from './formulario-credenciales';
 
 export type ActionResult = { error: EmpresaError } | undefined | void;
 
@@ -51,7 +50,7 @@ export async function accionCargarCertificado(
 }
 
 export async function accionConfigurarCredenciales(
-  values: CredencialesFormValues
+  values: ConfigurarCredencialesInput
 ): Promise<ActionResult> {
   const resultado = await configurarCredenciales({
     ambiente: values.ambiente,
