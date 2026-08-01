@@ -7,7 +7,7 @@ import {
   establecerSesionCompleta,
 } from '@/lib/sesion';
 
-async function refrescarSesion(): Promise<string | null> {
+export async function refrescarSesion(): Promise<string | null> {
   const [refreshToken, empresaId] = await Promise.all([
     obtenerTokenRefresh(),
     obtenerEmpresaId(),

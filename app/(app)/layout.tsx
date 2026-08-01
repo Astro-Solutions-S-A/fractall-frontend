@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
 import { obtenerTokenSesion } from '@/lib/sesion';
+import { refrescarSesion } from '@/lib/api/fetch';
 import { obtenerPerfil, obtenerMisEmpresas } from '@/lib/api/perfil';
 import { SesionProvider } from '@/components/providers/sesion-provider';
 import { Sidebar } from '@/components/layout/sidebar';
@@ -7,7 +8,14 @@ import { Topbar } from '@/components/layout/topbar';
 import { Providers } from '@/app/providers';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const accessToken = await obtenerTokenSesion();
+  let accessToken: string | null | undefined = await obtenerTokenSesion();
+
+  if (!accessToken) {
+    // Access token ausente (cookie de 15 min expirada) — intentar refresh con
+    // fractall_refresh antes de redirigir. El middleware ya garantizó que si
+    // llegamos aquí existe fractall_refresh (ver middleware.ts).
+    accessToken = await refrescarSesion();
+  }
 
   if (!accessToken) {
     redirect('/login');

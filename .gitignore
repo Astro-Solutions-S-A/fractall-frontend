@@ -21,3 +21,4 @@ lib/api/tipos-generados.d.ts
 
 # Herramientas de desarrollo local
 .atl/
+.codegraph/
