@@ -18,6 +18,7 @@ export async function accionRegistro(
     email: formData.get('email') as string,
     password: formData.get('password') as string,
     razonSocial: formData.get('razonSocial') as string,
+    activarMfa: formData.get('activarMfa') === 'on',
   };
 
   const confirmarPassword = formData.get('confirmarPassword') as string;

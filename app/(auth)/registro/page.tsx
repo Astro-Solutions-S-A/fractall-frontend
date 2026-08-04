@@ -144,6 +144,18 @@ export default function RegistroPage() {
           )}
         </div>
 
+        <label htmlFor="activarMfa" className="flex items-start gap-2 cursor-pointer">
+          <input
+            id="activarMfa"
+            name="activarMfa"
+            type="checkbox"
+            className="mt-0.5 accent-cosecha"
+          />
+          <span className="text-sm text-grafito">
+            Activar verificación en dos pasos (MFA) para mi cuenta
+          </span>
+        </label>
+
         {estado?.mensaje && !estado.campo && (
           <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
         )}

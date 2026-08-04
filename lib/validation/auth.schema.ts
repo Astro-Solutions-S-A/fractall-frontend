@@ -11,6 +11,7 @@ export const registroSchema = z.object({
     .regex(/[0-9]/, 'Debe contener al menos un número')
     .regex(/[^a-zA-Z0-9]/, 'Debe contener al menos un carácter especial'),
   razonSocial: z.string().min(1).max(255),
+  activarMfa: z.boolean().optional(),
 });
 
 export const loginSchema = z.object({
