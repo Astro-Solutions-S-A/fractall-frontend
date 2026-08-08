@@ -53,16 +53,18 @@ export default async function FacturaDetallePage({ params }: PageProps) {
         </Link>
 
         <div className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs text-grafito uppercase tracking-wide mb-1">
               {factura.tipoComprobante}
             </p>
-            <h1 className="font-display text-2xl font-semibold text-tinta font-mono">
+            <h1 className="font-display text-lg md:text-2xl font-semibold text-tinta font-mono break-all">
               {factura.consecutivo}
             </h1>
             <p className="text-grafito mt-0.5">{factura.clienteNombre}</p>
           </div>
-          <SelloEstado estado={factura.estado} />
+          <div className="shrink-0">
+            <SelloEstado estado={factura.estado} />
+          </div>
         </div>
       </div>
 
