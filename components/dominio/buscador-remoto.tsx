@@ -55,11 +55,12 @@ export function BuscadorRemoto<T>({
   const [etiquetaSeleccionada, setEtiquetaSeleccionada] = React.useState<string | null>(null);
 
   const debouncedQuery = useDebounce(query, debounceMs);
+  const consultaValida = debouncedQuery.trim().length > 0;
 
   const { data, isFetching, isError } = useQuery<T[], Error>({
     queryKey: [queryKey, debouncedQuery],
     queryFn: ({ signal }) => buscar(debouncedQuery, signal),
-    enabled: open,
+    enabled: open && consultaValida,
     staleTime: 60_000,
     retry: false,
   });
@@ -127,18 +128,23 @@ export function BuscadorRemoto<T>({
               </div>
             )}
 
+            {/* Campo vacío — todavía no hay nada que buscar */}
+            {!isFetching && !consultaValida && (
+              <CommandEmpty>Escribí para buscar...</CommandEmpty>
+            )}
+
             {/* Error state — DISTINCT from "sin resultados" */}
-            {!isFetching && isError && (
+            {!isFetching && consultaValida && isError && (
               <CommandEmpty>Error al buscar. Intentá de nuevo.</CommandEmpty>
             )}
 
             {/* Sin resultados — DISTINCT from error */}
-            {!isFetching && !isError && resultados.length === 0 && (
+            {!isFetching && consultaValida && !isError && resultados.length === 0 && (
               <CommandEmpty>{mensajeSinResultados}</CommandEmpty>
             )}
 
             {/* Results */}
-            {!isFetching && !isError && resultados.length > 0 && (
+            {!isFetching && consultaValida && !isError && resultados.length > 0 && (
               <CommandGroup>
                 {resultados.map((item, index) => (
                   <CommandItem
