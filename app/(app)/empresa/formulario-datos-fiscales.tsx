@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { EmpresaResponse } from '@/lib/api/empresa';
+import { useUbicacionCascada } from '@/hooks/use-ubicacion-cascada';
 import { accionActualizarDatosFiscales } from './actions';
 
 const DatosFiscalesSchema = z.object({
@@ -72,6 +73,10 @@ export function FormularioDatosFiscales({ empresa }: Props) {
       email: empresa.email ?? '',
     },
   });
+
+  const codigoProvincia = form.watch('codigoProvincia') ?? '';
+  const canton = form.watch('canton') ?? '';
+  const { provincias, cantones, distritos } = useUbicacionCascada(codigoProvincia, canton);
 
   async function handleSubmit(values: DatosFiscalesFormValues) {
     setIsPending(true);
@@ -226,10 +231,28 @@ export function FormularioDatosFiscales({ empresa }: Props) {
               name="codigoProvincia"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Provincia (código)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: 1" maxLength={1} {...field} value={field.value ?? ''} />
-                  </FormControl>
+                  <FormLabel>Provincia</FormLabel>
+                  <Select
+                    value={field.value ?? ''}
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      form.setValue('canton', '');
+                      form.setValue('distrito', '');
+                    }}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccioná una provincia" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {provincias.map((p) => (
+                        <SelectItem key={p.codigo} value={p.codigo}>
+                          {p.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -240,10 +263,32 @@ export function FormularioDatosFiscales({ empresa }: Props) {
               name="canton"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Cantón (código)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: 01" maxLength={2} {...field} value={field.value ?? ''} />
-                  </FormControl>
+                  <FormLabel>Cantón</FormLabel>
+                  <Select
+                    value={field.value ?? ''}
+                    onValueChange={(value) => {
+                      field.onChange(value);
+                      form.setValue('distrito', '');
+                    }}
+                    disabled={!codigoProvincia}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={
+                            codigoProvincia ? 'Seleccioná un cantón' : 'Elegí primero una provincia'
+                          }
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {cantones.map((c) => (
+                        <SelectItem key={c.codigo} value={c.codigo}>
+                          {c.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
@@ -254,10 +299,23 @@ export function FormularioDatosFiscales({ empresa }: Props) {
               name="distrito"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Distrito (código)</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Ej: 01" maxLength={2} {...field} value={field.value ?? ''} />
-                  </FormControl>
+                  <FormLabel>Distrito</FormLabel>
+                  <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={!canton}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue
+                          placeholder={canton ? 'Seleccioná un distrito' : 'Elegí primero un cantón'}
+                        />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {distritos.map((d) => (
+                        <SelectItem key={d.codigo} value={d.codigo}>
+                          {d.nombre}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

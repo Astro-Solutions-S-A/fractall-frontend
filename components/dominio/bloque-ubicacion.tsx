@@ -1,5 +1,6 @@
 'use client';
 import type { Control } from 'react-hook-form';
+import { useFormContext } from 'react-hook-form';
 import {
   FormControl,
   FormField,
@@ -8,6 +9,14 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { useUbicacionCascada } from '@/hooks/use-ubicacion-cascada';
 import type { ClienteFormValues } from '@/components/dominio/formulario-cliente';
 
 interface BloqueUbicacionProps {
@@ -15,6 +24,12 @@ interface BloqueUbicacionProps {
 }
 
 export function BloqueUbicacion({ control }: BloqueUbicacionProps) {
+  const { watch, setValue } = useFormContext<ClienteFormValues>();
+  const codigoProvincia = watch('codigoProvincia') ?? '';
+  const canton = watch('canton') ?? '';
+
+  const { provincias, cantones, distritos } = useUbicacionCascada(codigoProvincia, canton);
+
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
@@ -27,15 +42,28 @@ export function BloqueUbicacion({ control }: BloqueUbicacionProps) {
           name="codigoProvincia"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Provincia (código)</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Ej: 1"
-                  maxLength={1}
-                  {...field}
-                  value={field.value ?? ''}
-                />
-              </FormControl>
+              <FormLabel>Provincia</FormLabel>
+              <Select
+                value={field.value ?? ''}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  setValue('canton', '');
+                  setValue('distrito', '');
+                }}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Seleccioná una provincia" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {provincias.map((p) => (
+                    <SelectItem key={p.codigo} value={p.codigo}>
+                      {p.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
@@ -46,15 +74,32 @@ export function BloqueUbicacion({ control }: BloqueUbicacionProps) {
           name="canton"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Cantón (código)</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Ej: 01"
-                  maxLength={2}
-                  {...field}
-                  value={field.value ?? ''}
-                />
-              </FormControl>
+              <FormLabel>Cantón</FormLabel>
+              <Select
+                value={field.value ?? ''}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  setValue('distrito', '');
+                }}
+                disabled={!codigoProvincia}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={
+                        codigoProvincia ? 'Seleccioná un cantón' : 'Elegí primero una provincia'
+                      }
+                    />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {cantones.map((c) => (
+                    <SelectItem key={c.codigo} value={c.codigo}>
+                      {c.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
@@ -65,15 +110,23 @@ export function BloqueUbicacion({ control }: BloqueUbicacionProps) {
           name="distrito"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Distrito (código)</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Ej: 01"
-                  maxLength={2}
-                  {...field}
-                  value={field.value ?? ''}
-                />
-              </FormControl>
+              <FormLabel>Distrito</FormLabel>
+              <Select value={field.value ?? ''} onValueChange={field.onChange} disabled={!canton}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue
+                      placeholder={canton ? 'Seleccioná un distrito' : 'Elegí primero un cantón'}
+                    />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {distritos.map((d) => (
+                    <SelectItem key={d.codigo} value={d.codigo}>
+                      {d.nombre}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}
