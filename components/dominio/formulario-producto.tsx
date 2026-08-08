@@ -15,15 +15,9 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { BuscadorCabys } from '@/components/dominio/buscador-cabys';
+import { SelectorUnidadMedida } from '@/components/dominio/selector-unidad-medida';
 import type { ErrorProducto, UnidadMedida } from '@/lib/api/productos';
 
 // ---------------------------------------------------------------------------
@@ -195,21 +189,11 @@ export function FormularioProducto({
               <FormLabel>Unidad de medida FE</FormLabel>
               <FormControl>
                 {unidadesMedida.length > 0 ? (
-                  <Select
+                  <SelectorUnidadMedida
+                    unidades={unidadesMedida}
                     value={field.value ?? ''}
-                    onValueChange={field.onChange}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Seleccioná una unidad" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {unidadesMedida.map((u) => (
-                        <SelectItem key={u.codigo} value={u.codigo}>
-                          {u.codigo} — {u.descripcion}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onChange={field.onChange}
+                  />
                 ) : (
                   <Input
                     placeholder="Ej: Sp, Unid"
