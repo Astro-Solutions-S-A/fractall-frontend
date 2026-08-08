@@ -11,7 +11,7 @@ export default async function LandingPage() {
 
   return (
     <div className="min-h-screen bg-papel flex flex-col">
-      <header className="px-8 py-6 flex items-center justify-between">
+      <header className="px-lateral md:px-8 py-6 flex items-center justify-between">
         <span className="font-display text-lg font-semibold text-tinta tracking-tight">
           FRACTALL
         </span>
@@ -42,7 +42,7 @@ export default async function LandingPage() {
         </div>
       </main>
 
-      <footer className="px-8 py-6 text-center text-sm text-grafito/60">
+      <footer className="px-lateral md:px-8 py-6 text-center text-sm text-grafito/60">
         © {new Date().getFullYear()} FRACTALL
       </footer>
     </div>

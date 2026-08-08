@@ -167,7 +167,37 @@ export default async function FacturaDetallePage({ params }: PageProps) {
       {factura.lineas.length > 0 && (
         <div className="space-y-2">
           <h2 className="text-sm font-medium text-tinta border-b border-arena pb-1">Líneas</h2>
-          <div className="rounded-md border border-arena overflow-x-auto">
+
+          {/* Móvil: tarjetas apiladas, igual criterio que fractall-flet
+              (facturas/detalle.py) — la tabla de 6 columnas no reflowea
+              bien por debajo de md. */}
+          <div className="md:hidden space-y-2">
+            {factura.lineas.map((linea) => (
+              <div key={linea.id} className="rounded-md border border-arena p-3 space-y-1">
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-grafito truncate">
+                    #{linea.numeroLinea} · CABYS{' '}
+                    <span className="font-mono text-xs">{linea.codigoCabysAplicado}</span>
+                  </span>
+                  {linea.exoneracionId && (
+                    <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 text-xs rounded bg-musgo/10 text-musgo border border-musgo/20">
+                      Exonerada
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 text-sm">
+                  <span className="text-grafito font-mono text-xs">
+                    {linea.cantidad} {linea.unidadMedidaComercial ?? ''} ×{' '}
+                    <MontoDisplay monto={linea.precioUnitario} moneda={moneda} /> (
+                    {linea.porcentajeImpuestoAplicado}%)
+                  </span>
+                  <MontoDisplay monto={linea.subtotal} moneda={moneda} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden md:block rounded-md border border-arena overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-lino border-b border-arena">

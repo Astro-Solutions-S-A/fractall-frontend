@@ -47,6 +47,31 @@ const COLUMNAS: Columna<ClienteResponse>[] = [
   },
 ];
 
+function tarjetaCliente(c: ClienteResponse) {
+  return (
+    <div className="rounded-lg border border-arena bg-lino p-4 space-y-1">
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-medium text-tinta truncate">{c.nombre}</p>
+        <Link
+          href={`/clientes/${c.id}`}
+          className="inline-flex items-center gap-1 text-sm text-cosecha hover:underline shrink-0"
+        >
+          Ver detalle
+          <ArrowRight size={14} />
+        </Link>
+      </div>
+      <p className="text-sm text-grafito">
+        {labelTipo(c.tipoIdentificacion)} · {c.numeroIdentificacion}
+      </p>
+      {(c.telefono || c.email) && (
+        <p className="text-sm text-grafito truncate">
+          {[c.telefono, c.email].filter(Boolean).join(' · ')}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default async function ClientesPage({ searchParams }: PageProps) {
   const params = await searchParams;
 
@@ -77,6 +102,7 @@ export default async function ClientesPage({ searchParams }: PageProps) {
 
       <TablaConPaginacion
         columnas={COLUMNAS}
+        renderCard={tarjetaCliente}
         items={datos.items}
         cursores={cursores}
         nextCursor={datos.nextCursor}

@@ -51,6 +51,32 @@ const COLUMNAS: Columna<FacturaResumen>[] = [
   },
 ];
 
+function tarjetaFactura(f: FacturaResumen) {
+  return (
+    <div className="rounded-lg border border-arena bg-lino p-4 flex items-start justify-between gap-3">
+      <div className="min-w-0 space-y-0.5">
+        <p className="font-mono text-base font-medium text-tinta truncate">{f.consecutivo}</p>
+        <p className="text-sm text-grafito truncate">{f.clienteNombre}</p>
+        <p className="text-sm text-grafito">
+          <MontoDisplay monto={f.total} moneda={f.moneda} />
+          {' · '}
+          {new Date(f.fechaEmision).toLocaleDateString('es-CR', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+          })}
+        </p>
+      </div>
+      <div className="flex flex-col items-end gap-2 shrink-0">
+        <SelloEstado estado={f.estado} />
+        <Link href={`/facturas/${f.id}`} className="text-sm text-cosecha hover:underline">
+          Ver detalle
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default async function FacturasPage({ searchParams }: PageProps) {
   const params = await searchParams;
 
@@ -90,6 +116,7 @@ export default async function FacturasPage({ searchParams }: PageProps) {
 
       <TablaConPaginacion
         columnas={COLUMNAS}
+        renderCard={tarjetaFactura}
         items={datos.items}
         cursores={cursores}
         nextCursor={datos.nextCursor}

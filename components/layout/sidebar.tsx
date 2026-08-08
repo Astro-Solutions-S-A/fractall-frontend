@@ -30,7 +30,7 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex-1 px-2 py-4 space-y-1">
+    <nav className="px-2 py-4 space-y-1">
       {NAV_ITEMS.map(({ href, label, Icon }) => {
         const activo = pathname.startsWith(href);
         return (

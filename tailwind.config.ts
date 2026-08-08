@@ -7,6 +7,10 @@ const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      spacing: {
+        // Padding lateral máximo en pantallas angostas (sección 5.1)
+        lateral: '1.2rem',
+      },
       colors: {
         // Base neutra — papel cálido (sección 2.1)
         papel: '#F5F1E8',

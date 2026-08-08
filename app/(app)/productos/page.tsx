@@ -54,6 +54,32 @@ const COLUMNAS: Columna<ProductoResponse>[] = [
   },
 ];
 
+function tarjetaProducto(p: ProductoResponse) {
+  return (
+    <div className="rounded-lg border border-arena bg-lino p-4 flex items-start justify-between gap-3">
+      <div className="min-w-0 space-y-0.5">
+        <p className="font-medium text-tinta truncate">{p.descripcion}</p>
+        <p className="text-sm text-grafito font-mono">
+          {p.codigo} · CABYS {p.codigoCabys}
+        </p>
+        <p className="text-sm text-grafito">
+          <MontoDisplay monto={p.precioVenta} moneda="CRC" /> · IVA {p.porcentajeImpuesto}%
+        </p>
+      </div>
+      <div className="flex flex-col items-end gap-2 shrink-0">
+        {p.activo ? (
+          <Badge variant="default">Activo</Badge>
+        ) : (
+          <Badge variant="secondary">Inactivo</Badge>
+        )}
+        <Link href={`/productos/${p.id}`} className="text-sm text-cosecha hover:underline">
+          Ver detalle
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default async function ProductosPage({ searchParams }: PageProps) {
   const params = await searchParams;
 
@@ -89,6 +115,7 @@ export default async function ProductosPage({ searchParams }: PageProps) {
 
       <TablaConPaginacion
         columnas={COLUMNAS}
+        renderCard={tarjetaProducto}
         items={datos.items}
         cursores={cursores}
         nextCursor={datos.nextCursor}

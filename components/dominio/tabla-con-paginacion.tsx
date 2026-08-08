@@ -14,6 +14,10 @@ export interface Columna<T> {
 
 interface TablaConPaginacionProps<T> {
   columnas: Columna<T>[];
+  // Tarjeta usada por debajo de `md` en vez de la tabla — ver sección 5.1 de
+  // docs/frontend-disenno.md. Prioriza los mismos datos que fractall-flet
+  // muestra en sus listados (100% tarjetas, sin tabla).
+  renderCard: (item: T) => React.ReactNode;
   items: T[];
   cursores: string[];
   nextCursor: string | null;
@@ -34,6 +38,7 @@ function construirUrl(cursores: string[], filtros: Record<string, string> = {}):
 
 export function TablaConPaginacion<T extends { id?: string }>({
   columnas,
+  renderCard,
   items,
   cursores,
   nextCursor,
@@ -50,7 +55,7 @@ export function TablaConPaginacion<T extends { id?: string }>({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-md border border-arena overflow-hidden">
+      <div className="hidden md:block rounded-md border border-arena overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow className="bg-lino hover:bg-lino">
@@ -75,6 +80,14 @@ export function TablaConPaginacion<T extends { id?: string }>({
             ))}
           </TableBody>
         </Table>
+      </div>
+
+      <div className="md:hidden space-y-3">
+        {items.map((item, idx) => (
+          <div key={(item as Record<string, unknown>).id as string ?? idx}>
+            {renderCard(item)}
+          </div>
+        ))}
       </div>
 
       <div className="flex items-center justify-end gap-2">

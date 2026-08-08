@@ -94,6 +94,14 @@ Aparece consistentemente en: listado de facturas, detalle de factura, notificaci
 - Tarjetas con borde de 1px en `arena`, sin sombras ni gradientes — profundidad funcional (modales sobre contenido, dropdowns sobre UI), no depth skeumórfico.
 - Montos alineados a la derecha, tipografía mono con cifras tabulares.
 
+### 5.1 Responsive — mobile
+
+Punto de quiebre `md` (768px, Tailwind por defecto) — coincide con `ANCHO_PUNTO_QUIEBRE_MOVIL` de fractall-flet, la misma app portada a Flet.
+
+- Padding lateral máximo en pantallas angostas: token `lateral` (1.2rem) — `theme.spacing.lateral` en `tailwind.config.ts`, clase `px-lateral`. En `md:` en adelante se puede volver a un padding más generoso (`md:px-6`, `md:px-8` según el contexto).
+- Sidebar fijo (desktop) se reemplaza por drawer (`Sheet`) abierto desde un botón hamburguesa en el topbar por debajo de `md`; el selector de empresa activa vive al pie del sidebar/drawer, no en el topbar.
+- Listados con tabla (`TablaConPaginacion`): la tabla solo se muestra desde `md`; por debajo se reemplaza por una lista de tarjetas (una por fila), con los mismos datos priorizados por relevancia — igual criterio que las vistas de listado de fractall-flet, que son 100% tarjetas.
+
 ---
 
 ## 6. Restricción — dónde se gasta la calidez y dónde no
