@@ -5,9 +5,9 @@ import { fetchAutenticado } from '@/lib/api/fetch';
 export async function GET() {
   // BFF guard — verify session cookie exists before proxying
   const store = await cookies();
-  const token = store.get('fractall_session')?.value;
+  const tieneSesion = store.has('fractall_session') || store.has('fractall_refresh');
 
-  if (!token) {
+  if (!tieneSesion) {
     return new NextResponse(null, { status: 401 });
   }
 

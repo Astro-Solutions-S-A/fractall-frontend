@@ -1,23 +1,13 @@
 import { type NextRequest } from 'next/server';
-import { cookies } from 'next/headers';
-import { obtenerBackendUrl } from '@/lib/env';
+import { fetchAutenticado } from '@/lib/api/fetch';
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const store = await cookies();
-  const token = store.get('fractall_session')?.value;
 
-  if (!token) {
-    return new Response(null, { status: 401 });
-  }
-
-  const res = await fetch(`${obtenerBackendUrl()}/facturas/${id}/pdf`, {
-    headers: { Authorization: `Bearer ${token}` },
-    cache: 'no-store',
-  });
+  const res = await fetchAutenticado(`/facturas/${id}/pdf`);
 
   if (!res.ok) {
     return new Response(null, { status: res.status });
