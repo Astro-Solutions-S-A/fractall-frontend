@@ -27,7 +27,7 @@ import {
 
 export interface BuscadorRemotoProps<T> {
   queryKey: string;
-  buscar: (query: string) => Promise<T[]>;
+  buscar: (query: string, signal?: AbortSignal) => Promise<T[]>;
   renderResultado: (item: T) => React.ReactNode;
   obtenerEtiqueta: (item: T) => string;
   onSeleccionar: (item: T) => void;
@@ -58,7 +58,7 @@ export function BuscadorRemoto<T>({
 
   const { data, isFetching, isError } = useQuery<T[], Error>({
     queryKey: [queryKey, debouncedQuery],
-    queryFn: () => buscar(debouncedQuery),
+    queryFn: ({ signal }) => buscar(debouncedQuery, signal),
     enabled: open,
     staleTime: 60_000,
     retry: false,
