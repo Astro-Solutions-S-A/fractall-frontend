@@ -7,6 +7,7 @@ import { BotonDescarga } from '@/components/dominio/boton-descarga';
 import { BotonCopiar } from '@/components/dominio/boton-copiar';
 import { ConPermiso } from '@/components/con-permiso';
 import { BotonReenvio } from './boton-reenvio';
+import { TIPO_COMPROBANTE_LABELS, TIPO_MEDIO_PAGO_LABELS } from '@/lib/catalogos-hacienda';
 import { CaretLeft, Warning, XCircle } from '@phosphor-icons/react/dist/ssr';
 
 interface PageProps {
@@ -55,7 +56,7 @@ export default async function FacturaDetallePage({ params }: PageProps) {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs text-grafito uppercase tracking-wide mb-1">
-              {factura.tipoComprobante}
+              {TIPO_COMPROBANTE_LABELS[factura.tipoComprobante] ?? factura.tipoComprobante}
             </p>
             <h1 className="font-display text-lg md:text-2xl font-semibold text-tinta font-mono break-all">
               {factura.consecutivo}
@@ -250,7 +251,9 @@ export default async function FacturaDetallePage({ params }: PageProps) {
           <div className="space-y-1">
             {factura.mediosPago.map((mp) => (
               <div key={mp.orden} className="flex justify-between text-sm">
-                <span className="text-grafito">{mp.medioPagoOtros ?? mp.tipoMedioPago}</span>
+                <span className="text-grafito">
+                  {mp.medioPagoOtros ?? TIPO_MEDIO_PAGO_LABELS[mp.tipoMedioPago] ?? mp.tipoMedioPago}
+                </span>
                 <MontoDisplay monto={mp.totalMedioPago} moneda={moneda} />
               </div>
             ))}

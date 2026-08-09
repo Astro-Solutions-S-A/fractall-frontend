@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { MontoDisplay } from '@/components/dominio/monto-display';
+import { TIPO_MEDIO_PAGO_LABELS } from '@/lib/catalogos-hacienda';
 
 import type { WizardAction, WizardState } from '../reducer';
 import {
@@ -27,17 +28,6 @@ const CONDICION_VENTA_LABELS: Record<string, string> = {
   '04': 'Apartado',
   '05': 'Arrendamiento con opción de compra',
   '06': 'Arrendamiento en función financiera',
-  '99': 'Otros',
-};
-
-const TIPO_MEDIO_PAGO_LABELS: Record<string, string> = {
-  '01': 'Efectivo',
-  '02': 'Tarjeta',
-  '03': 'Cheque',
-  '04': 'Transferencia / depósito bancario',
-  '05': 'Recaudado por terceros',
-  '06': 'SINPE Móvil',
-  '07': 'Plataforma digital',
   '99': 'Otros',
 };
 
