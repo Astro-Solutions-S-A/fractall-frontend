@@ -24,7 +24,7 @@ export function Topbar() {
   }
 
   return (
-    <header className="h-14 border-b border-arena bg-lino flex items-center justify-between px-4 md:px-6">
+    <header className="sticky top-0 z-20 h-14 border-b border-arena bg-lino flex items-center justify-between px-4 md:px-6">
       <button
         type="button"
         aria-label="Abrir menú"
