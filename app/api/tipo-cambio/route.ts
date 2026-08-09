@@ -1,29 +1,33 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
+import { fetchAutenticado } from '@/lib/api/fetch';
 
-const HACIENDA_TC_URL = 'https://api.hacienda.go.cr/indicadores/tc/dolar';
+interface TipoCambioDolarRespuesta {
+  venta?: { valor?: number; fecha?: string };
+  compra?: { valor?: number; fecha?: string };
+}
 
 export async function GET() {
-  try {
-    const res = await fetch(HACIENDA_TC_URL, {
-      next: { revalidate: 3600 }, // cache 1 hour — rate changes once per day
-    });
+  // BFF guard — verify session cookie exists before proxying
+  const store = await cookies();
+  const tieneSesion = store.has('fractall_session') || store.has('fractall_refresh');
 
-    if (!res.ok) {
-      return NextResponse.json({ error: 'No disponible' }, { status: 502 });
-    }
-
-    const data = await res.json() as {
-      venta?: { valor?: number; fecha?: string };
-      compra?: { valor?: number; fecha?: string };
-    };
-
-    const valor = data?.venta?.valor;
-    if (typeof valor !== 'number') {
-      return NextResponse.json({ error: 'Formato inesperado' }, { status: 502 });
-    }
-
-    return NextResponse.json({ valor, fecha: data.venta?.fecha });
-  } catch {
-    return NextResponse.json({ error: 'Error al consultar tipo de cambio' }, { status: 502 });
+  if (!tieneSesion) {
+    return new NextResponse(null, { status: 401 });
   }
+
+  const res = await fetchAutenticado('/catalogo/tipo-cambio/dolar');
+
+  if (!res.ok) {
+    return NextResponse.json({ error: 'No disponible' }, { status: res.status });
+  }
+
+  const body: TipoCambioDolarRespuesta = await res.json();
+  const valor = body?.venta?.valor;
+
+  if (typeof valor !== 'number') {
+    return NextResponse.json({ error: 'Formato inesperado' }, { status: 502 });
+  }
+
+  return NextResponse.json({ valor, fecha: body.venta?.fecha });
 }
