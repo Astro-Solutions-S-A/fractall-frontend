@@ -1,7 +1,10 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import * as z from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -25,6 +28,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { BloqueUbicacion } from '@/components/dominio/bloque-ubicacion';
 import type { ErrorCliente } from '@/lib/api/clientes';
+import { consultarContribuyenteHacienda } from '@/lib/api/hacienda-contribuyente';
 
 // ---------------------------------------------------------------------------
 // Zod schema
@@ -147,6 +151,40 @@ export function FormularioCliente({
   });
 
   const isPending = form.formState.isSubmitting || isLoading;
+  const [buscandoHacienda, setBuscandoHacienda] = useState(false);
+
+  async function handleBuscarHacienda() {
+    const identificacion = form.getValues('numeroIdentificacion').trim();
+    if (!identificacion) {
+      form.setError('numeroIdentificacion', {
+        type: 'manual',
+        message: 'Ingresá un número de identificación para buscar',
+      });
+      return;
+    }
+
+    setBuscandoHacienda(true);
+    try {
+      const resultado = await consultarContribuyenteHacienda(identificacion);
+      if (resultado.exitosa && resultado.nombre) {
+        form.setValue('nombre', resultado.nombre, { shouldValidate: true });
+        if (resultado.tipoIdentificacion) {
+          form.setValue(
+            'tipoIdentificacion',
+            resultado.tipoIdentificacion as ClienteFormValues['tipoIdentificacion'],
+            { shouldValidate: true }
+          );
+        }
+        toast.success('Datos completados desde Hacienda');
+      } else {
+        toast.error(resultado.mensajeError ?? 'No se encontró esa identificación en Hacienda');
+      }
+    } catch {
+      toast.error('Error al consultar Hacienda. Intentá de nuevo.');
+    } finally {
+      setBuscandoHacienda(false);
+    }
+  }
 
   async function handleSubmit(values: ClienteFormValues) {
     const result = await onSubmit(values);
@@ -220,9 +258,26 @@ export function FormularioCliente({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Número de identificación *</FormLabel>
-              <FormControl>
-                <Input placeholder="Ej: 101234567" maxLength={20} {...field} />
-              </FormControl>
+              <div className="flex gap-2">
+                <FormControl>
+                  <Input placeholder="Ej: 101234567" maxLength={20} {...field} />
+                </FormControl>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={buscandoHacienda}
+                  onClick={handleBuscarHacienda}
+                >
+                  {buscandoHacienda ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    'Buscar en Hacienda'
+                  )}
+                </Button>
+              </div>
+              <FormDescription>
+                Completa nombre y tipo de identificación automáticamente si Hacienda encuentra el contribuyente.
+              </FormDescription>
               <FormMessage />
             </FormItem>
           )}
