@@ -4,9 +4,17 @@
 
 const TIMEOUT_MS = 15_000;
 
+export interface ActividadHacienda {
+  codigo: string;
+  descripcion: string;
+  tipo: string | null;
+  estado: string | null;
+}
+
 export interface ContribuyenteHacienda {
   nombre: string | null;
   tipoIdentificacion: string | null;
+  actividades: ActividadHacienda[] | null;
   exitosa: boolean;
   mensajeError: string | null;
 }

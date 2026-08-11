@@ -28,7 +28,7 @@ import {
 import { Switch } from '@/components/ui/switch';
 import { BloqueUbicacion } from '@/components/dominio/bloque-ubicacion';
 import type { ErrorCliente } from '@/lib/api/clientes';
-import { consultarContribuyenteHacienda } from '@/lib/api/hacienda-contribuyente';
+import { consultarContribuyenteHacienda, type ActividadHacienda } from '@/lib/api/hacienda-contribuyente';
 
 // ---------------------------------------------------------------------------
 // Zod schema
@@ -152,6 +152,7 @@ export function FormularioCliente({
 
   const isPending = form.formState.isSubmitting || isLoading;
   const [buscandoHacienda, setBuscandoHacienda] = useState(false);
+  const [actividadesHacienda, setActividadesHacienda] = useState<ActividadHacienda[]>([]);
 
   async function handleBuscarHacienda() {
     const identificacion = form.getValues('numeroIdentificacion').trim();
@@ -175,8 +176,17 @@ export function FormularioCliente({
             { shouldValidate: true }
           );
         }
+
+        const activas = (resultado.actividades ?? []).filter((a) => a.estado === 'A');
+        setActividadesHacienda(activas);
+        const principal = activas.find((a) => a.tipo === 'P') ?? activas[0];
+        if (principal) {
+          form.setValue('codigoActividad', principal.codigo, { shouldValidate: true });
+        }
+
         toast.success('Datos completados desde Hacienda');
       } else {
+        setActividadesHacienda([]);
         toast.error(resultado.mensajeError ?? 'No se encontró esa identificación en Hacienda');
       }
     } catch {
@@ -287,20 +297,43 @@ export function FormularioCliente({
         <FormField
           control={form.control}
           name="codigoActividad"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Código de actividad</FormLabel>
-              <FormControl>
-                <Input
-                  placeholder="Ej: 460101"
-                  maxLength={6}
-                  {...field}
-                  value={field.value ?? ''}
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
+          render={({ field }) =>
+            actividadesHacienda.length > 0 ? (
+              <FormItem>
+                <FormLabel>Código de actividad</FormLabel>
+                <FormControl>
+                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Seleccioná una actividad" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {actividadesHacienda.map((a) => (
+                        <SelectItem key={a.codigo} value={a.codigo}>
+                          {a.codigo} — {a.descripcion}
+                          {a.tipo === 'P' ? ' (Principal)' : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormControl>
+                <FormDescription>Actividades económicas activas reportadas por Hacienda.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            ) : (
+              <FormItem>
+                <FormLabel>Código de actividad</FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder="Ej: 460101"
+                    maxLength={6}
+                    {...field}
+                    value={field.value ?? ''}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )
+          }
         />
 
         {/* 5. Bloque de ubicación */}
