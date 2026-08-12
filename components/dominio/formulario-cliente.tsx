@@ -34,17 +34,27 @@ import { consultarContribuyenteHacienda, type ActividadHacienda } from '@/lib/ap
 // Zod schema
 // ---------------------------------------------------------------------------
 
+// Largos válidos de numeroIdentificacion por tipo -- espejo de la cantidad de caracteres de
+// TipoIdentificacion#validarNumero en el backend (01 Física=9, 02 Jurídica=10, 03 DIMEX=11 o
+// 12, 04 NITE=10). La regla de "solo dígitos" del backend queda deliberadamente SIN replicar
+// acá por ahora -- Hacienda podría estar migrando la cédula jurídica a un formato alfanumérico
+// (Decreto 44648-MJ), todavía sin confirmar en el documento oficial vigente -- ver
+// docs/referencia/ANEXOS_Y_ESTRUCTURAS_V4.4.pdf. Solo queda activa la validación por cantidad
+// de caracteres, que no depende de esa incertidumbre.
+const LONGITUDES_IDENTIFICACION: Record<string, number[]> = {
+  '01': [9],
+  '02': [10],
+  '03': [11, 12],
+  '04': [10],
+};
+
 export const ClienteFormSchema = z
   .object({
     nombre: z.string().min(1, 'Requerido').max(255, 'Máximo 255 caracteres'),
     tipoIdentificacion: z.enum(['01', '02', '03', '04'], {
       required_error: 'Seleccioná un tipo',
     }),
-    numeroIdentificacion: z
-      .string()
-      .min(1, 'Requerido')
-      .max(20, 'Máximo 20 caracteres')
-      .regex(/^\d+$/, 'Solo se permiten dígitos'),
+    numeroIdentificacion: z.string().min(1, 'Requerido').max(20, 'Máximo 20 caracteres'),
     codigoActividad: z.string().max(6, 'Máximo 6 caracteres').optional().or(z.literal('')),
     codigoProvincia: z.string().max(1, 'Máximo 1 carácter').optional().or(z.literal('')),
     canton: z.string().max(2, 'Máximo 2 caracteres').optional().or(z.literal('')),
@@ -60,6 +70,16 @@ export const ClienteFormSchema = z
     requiereFacturaElectronica: z.boolean().default(true),
   })
   .superRefine((data, ctx) => {
+    const longitudesValidas = LONGITUDES_IDENTIFICACION[data.tipoIdentificacion];
+    const numeroLimpio = data.numeroIdentificacion.replace(/[\s-]/g, '');
+    if (longitudesValidas && !longitudesValidas.includes(numeroLimpio.length)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['numeroIdentificacion'],
+        message: `Debe tener ${longitudesValidas.join(' o ')} caracteres para este tipo`,
+      });
+    }
+
     const campos = [data.codigoProvincia, data.canton, data.distrito, data.otrasSenas];
     const presentes = campos.filter((c) => c && c.trim().length > 0);
 
@@ -108,16 +128,6 @@ export const ClienteFormSchema = z
   });
 
 export type ClienteFormValues = z.infer<typeof ClienteFormSchema>;
-
-// Largos válidos de numeroIdentificacion por tipo -- espejo de
-// TipoIdentificacion#validarNumero en el backend (01 Física=9, 02 Jurídica=10,
-// 03 DIMEX=11 o 12, 04 NITE=10).
-const LONGITUDES_IDENTIFICACION: Record<string, number[]> = {
-  '01': [9],
-  '02': [10],
-  '03': [11, 12],
-  '04': [10],
-};
 
 // ---------------------------------------------------------------------------
 // ActionResult type (mirrors what Server Actions return)
@@ -178,7 +188,7 @@ export function FormularioCliente({
   // DIMEX pasando de 11 a 12 dígitos tras un primer miss).
   useEffect(() => {
     if (buscandoHacienda) return;
-    const numeroLimpio = numeroIdentificacion.replace(/\D/g, '');
+    const numeroLimpio = numeroIdentificacion.replace(/[\s-]/g, '');
     const longitudesValidas = tipoIdentificacion ? LONGITUDES_IDENTIFICACION[tipoIdentificacion] : undefined;
     if (!longitudesValidas?.includes(numeroLimpio.length)) return;
     if (ultimaBusquedaAutomatica.current === numeroLimpio) return;
@@ -304,13 +314,7 @@ export function FormularioCliente({
               <FormLabel>Número de identificación *</FormLabel>
               <div className="flex gap-2">
                 <FormControl>
-                  <Input
-                    placeholder="Ej: 101234567"
-                    maxLength={20}
-                    inputMode="numeric"
-                    {...field}
-                    onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))}
-                  />
+                  <Input placeholder="Ej: 101234567" maxLength={20} {...field} />
                 </FormControl>
                 <Button
                   type="button"
