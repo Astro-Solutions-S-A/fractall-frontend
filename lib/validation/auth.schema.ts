@@ -28,5 +28,5 @@ export const restablecerPasswordSchema = z.object({
   nuevaPassword: z.string().min(8).max(72),
 });
 
-export const recuperarPasswordSchema = z.object({ email: z.string().min(1) });
+export const recuperarPasswordSchema = z.object({ email: z.string().email('Email inválido') });
 export const reenviarVerificacionSchema = z.object({ email: z.string().min(1) });

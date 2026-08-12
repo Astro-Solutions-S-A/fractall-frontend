@@ -55,6 +55,15 @@ export default function LoginPage() {
       </form>
 
       <p className="text-center text-sm text-grafito">
+        <Link
+          href="/recuperar-password"
+          className="text-cosecha underline-offset-4 hover:underline"
+        >
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </p>
+
+      <p className="text-center text-sm text-grafito">
         ¿No tenés cuenta?{' '}
         <Link href="/registro" className="text-cosecha underline-offset-4 hover:underline">
           Registrate
