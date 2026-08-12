@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -40,7 +40,11 @@ export const ClienteFormSchema = z
     tipoIdentificacion: z.enum(['01', '02', '03', '04'], {
       required_error: 'Seleccioná un tipo',
     }),
-    numeroIdentificacion: z.string().min(1, 'Requerido').max(20, 'Máximo 20 caracteres'),
+    numeroIdentificacion: z
+      .string()
+      .min(1, 'Requerido')
+      .max(20, 'Máximo 20 caracteres')
+      .regex(/^\d+$/, 'Solo se permiten dígitos'),
     codigoActividad: z.string().max(6, 'Máximo 6 caracteres').optional().or(z.literal('')),
     codigoProvincia: z.string().max(1, 'Máximo 1 carácter').optional().or(z.literal('')),
     canton: z.string().max(2, 'Máximo 2 caracteres').optional().or(z.literal('')),
@@ -105,6 +109,16 @@ export const ClienteFormSchema = z
 
 export type ClienteFormValues = z.infer<typeof ClienteFormSchema>;
 
+// Largos válidos de numeroIdentificacion por tipo -- espejo de
+// TipoIdentificacion#validarNumero en el backend (01 Física=9, 02 Jurídica=10,
+// 03 DIMEX=11 o 12, 04 NITE=10).
+const LONGITUDES_IDENTIFICACION: Record<string, number[]> = {
+  '01': [9],
+  '02': [10],
+  '03': [11, 12],
+  '04': [10],
+};
+
 // ---------------------------------------------------------------------------
 // ActionResult type (mirrors what Server Actions return)
 // ---------------------------------------------------------------------------
@@ -153,6 +167,26 @@ export function FormularioCliente({
   const isPending = form.formState.isSubmitting || isLoading;
   const [buscandoHacienda, setBuscandoHacienda] = useState(false);
   const [actividadesHacienda, setActividadesHacienda] = useState<ActividadHacienda[]>([]);
+  const numeroIdentificacion = form.watch('numeroIdentificacion');
+  const tipoIdentificacion = form.watch('tipoIdentificacion');
+  const ultimaBusquedaAutomatica = useRef<string | null>(null);
+
+  // Dispara la búsqueda sola apenas numeroIdentificacion llega al largo exacto que Hacienda
+  // espera para el tipoIdentificacion seleccionado (ver LONGITUDES_IDENTIFICACION) -- evita que
+  // el usuario tenga que acordarse de tocar "Buscar en Hacienda". El ref evita reintentar la
+  // misma consulta en cada render; sigue permitiendo re-disparar si el valor cambia (p. ej.
+  // DIMEX pasando de 11 a 12 dígitos tras un primer miss).
+  useEffect(() => {
+    if (buscandoHacienda) return;
+    const numeroLimpio = numeroIdentificacion.replace(/\D/g, '');
+    const longitudesValidas = tipoIdentificacion ? LONGITUDES_IDENTIFICACION[tipoIdentificacion] : undefined;
+    if (!longitudesValidas?.includes(numeroLimpio.length)) return;
+    if (ultimaBusquedaAutomatica.current === numeroLimpio) return;
+
+    ultimaBusquedaAutomatica.current = numeroLimpio;
+    void handleBuscarHacienda();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [numeroIdentificacion, tipoIdentificacion]);
 
   async function handleBuscarHacienda() {
     const identificacion = form.getValues('numeroIdentificacion').trim();
@@ -270,7 +304,13 @@ export function FormularioCliente({
               <FormLabel>Número de identificación *</FormLabel>
               <div className="flex gap-2">
                 <FormControl>
-                  <Input placeholder="Ej: 101234567" maxLength={20} {...field} />
+                  <Input
+                    placeholder="Ej: 101234567"
+                    maxLength={20}
+                    inputMode="numeric"
+                    {...field}
+                    onChange={(e) => field.onChange(e.target.value.replace(/\D/g, ''))}
+                  />
                 </FormControl>
                 <Button
                   type="button"
