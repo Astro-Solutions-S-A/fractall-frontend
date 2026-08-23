@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import * as z from 'zod';
 
@@ -10,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -25,6 +27,7 @@ import {
 } from '@/components/ui/select';
 import type { EmpresaResponse } from '@/lib/api/empresa';
 import { useUbicacionCascada } from '@/hooks/use-ubicacion-cascada';
+import { consultarContribuyenteHacienda, type ActividadHacienda } from '@/lib/api/hacienda-contribuyente';
 import { accionActualizarDatosFiscales } from './actions';
 
 const DatosFiscalesSchema = z.object({
@@ -55,6 +58,8 @@ interface Props {
 
 export function FormularioDatosFiscales({ empresa }: Props) {
   const [isPending, setIsPending] = useState(false);
+  const [buscandoHacienda, setBuscandoHacienda] = useState(false);
+  const [actividadesHacienda, setActividadesHacienda] = useState<ActividadHacienda[]>([]);
 
   const form = useForm<DatosFiscalesFormValues>({
     resolver: zodResolver(DatosFiscalesSchema),
@@ -77,6 +82,48 @@ export function FormularioDatosFiscales({ empresa }: Props) {
   const codigoProvincia = form.watch('codigoProvincia') ?? '';
   const canton = form.watch('canton') ?? '';
   const { provincias, cantones, distritos } = useUbicacionCascada(codigoProvincia, canton);
+
+  async function handleBuscarHacienda() {
+    const identificacion = form.getValues('numeroIdentificacion')?.trim();
+    if (!identificacion) {
+      form.setError('numeroIdentificacion', {
+        type: 'manual',
+        message: 'Ingresá un número de identificación para buscar',
+      });
+      return;
+    }
+
+    setBuscandoHacienda(true);
+    try {
+      const resultado = await consultarContribuyenteHacienda(identificacion);
+      if (resultado.exitosa && resultado.nombre) {
+        form.setValue('razonSocial', resultado.nombre, { shouldValidate: true });
+        if (resultado.tipoIdentificacion) {
+          form.setValue(
+            'tipoIdentificacion',
+            resultado.tipoIdentificacion as DatosFiscalesFormValues['tipoIdentificacion'],
+            { shouldValidate: true }
+          );
+        }
+
+        const activas = (resultado.actividades ?? []).filter((a) => a.estado === 'A');
+        setActividadesHacienda(activas);
+        const principal = activas.find((a) => a.tipo === 'P') ?? activas[0];
+        if (principal) {
+          form.setValue('codigoActividad', principal.codigo, { shouldValidate: true });
+        }
+
+        toast.success('Datos completados desde Hacienda');
+      } else {
+        setActividadesHacienda([]);
+        toast.error(resultado.mensajeError ?? 'No se encontró esa identificación en Hacienda');
+      }
+    } catch {
+      toast.error('Error al consultar Hacienda. Intentá de nuevo.');
+    } finally {
+      setBuscandoHacienda(false);
+    }
+  }
 
   async function handleSubmit(values: DatosFiscalesFormValues) {
     setIsPending(true);
@@ -171,9 +218,22 @@ export function FormularioDatosFiscales({ empresa }: Props) {
             render={({ field }) => (
               <FormItem>
                 <FormLabel>Número de identificación</FormLabel>
-                <FormControl>
-                  <Input placeholder="Sin guiones ni espacios" maxLength={20} {...field} value={field.value ?? ''} />
-                </FormControl>
+                <div className="flex gap-2">
+                  <FormControl>
+                    <Input placeholder="Sin guiones ni espacios" maxLength={20} {...field} value={field.value ?? ''} />
+                  </FormControl>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={buscandoHacienda}
+                    onClick={handleBuscarHacienda}
+                  >
+                    {buscandoHacienda ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Buscar en Hacienda'}
+                  </Button>
+                </div>
+                <FormDescription>
+                  Completa razón social y tipo de identificación automáticamente si Hacienda encuentra el contribuyente.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}
@@ -182,15 +242,38 @@ export function FormularioDatosFiscales({ empresa }: Props) {
           <FormField
             control={form.control}
             name="codigoActividad"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Código de actividad</FormLabel>
-                <FormControl>
-                  <Input placeholder="Ej: 721001" maxLength={6} {...field} value={field.value ?? ''} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+            render={({ field }) =>
+              actividadesHacienda.length > 0 ? (
+                <FormItem>
+                  <FormLabel>Código de actividad</FormLabel>
+                  <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Seleccioná una actividad" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {actividadesHacienda.map((a) => (
+                        <SelectItem key={a.codigo} value={a.codigo}>
+                          {a.codigo} — {a.descripcion}
+                          {a.tipo === 'P' ? ' (Principal)' : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormDescription>Actividades económicas activas reportadas por Hacienda.</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              ) : (
+                <FormItem>
+                  <FormLabel>Código de actividad</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ej: 721001" maxLength={6} {...field} value={field.value ?? ''} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )
+            }
           />
 
           <FormField
