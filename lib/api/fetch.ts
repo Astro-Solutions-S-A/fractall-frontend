@@ -13,7 +13,12 @@ export async function refrescarSesion(): Promise<string | null> {
     obtenerEmpresaId(),
   ]);
 
-  if (!refreshToken || !empresaId) return null;
+  if (!refreshToken || !empresaId) {
+    console.error(
+      `[refrescarSesion] falta cookie: refreshToken=${!!refreshToken} empresaId=${!!empresaId}`
+    );
+    return null;
+  }
 
   const res = await fetch(`${obtenerBackendUrl()}/auth/refrescar`, {
     method: 'POST',
@@ -22,7 +27,11 @@ export async function refrescarSesion(): Promise<string | null> {
     cache: 'no-store',
   });
 
-  if (!res.ok) return null;
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    console.error(`[refrescarSesion] /auth/refrescar respondió ${res.status}:`, body);
+    return null;
+  }
 
   const datos = await res.json();
   // /auth/refrescar no rota el refreshToken (viene null) — conservar el existente.
@@ -46,7 +55,10 @@ export async function fetchAutenticado(
     // Access token ausente (cookie expirada) — intentar refresh antes de redirigir.
     // El middleware ya garantizó que si llegamos aquí existe fractall_refresh.
     const tokenRefrescado = await refrescarSesion();
-    if (!tokenRefrescado) redirect('/login');
+    if (!tokenRefrescado) {
+      console.error(`[fetchAutenticado] sin access token y refresh falló, redirigiendo a /login — ruta: ${ruta}`);
+      redirect('/login');
+    }
     accessToken = tokenRefrescado;
   }
 
@@ -66,9 +78,15 @@ export async function fetchAutenticado(
 
   if (res.status === 401) {
     const nuevoToken = await refrescarSesion();
-    if (!nuevoToken) redirect('/login');
+    if (!nuevoToken) {
+      console.error(`[fetchAutenticado] 401 y refresh falló, redirigiendo a /login — ruta: ${ruta}`);
+      redirect('/login');
+    }
     res = await hacerPeticion(nuevoToken);
-    if (res.status === 401) redirect('/login');
+    if (res.status === 401) {
+      console.error(`[fetchAutenticado] 401 persiste tras refresh exitoso, redirigiendo a /login — ruta: ${ruta}`);
+      redirect('/login');
+    }
   }
 
   return res;
