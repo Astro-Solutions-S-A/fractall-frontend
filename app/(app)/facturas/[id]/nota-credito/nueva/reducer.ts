@@ -175,7 +175,9 @@ export const schemaPasoMotivo = z
       { required_error: 'Seleccioná un código de referencia' }
     ),
     codigoReferenciaOtro: z.string().optional(),
-    razon: z.string().max(180, 'Máximo 180 caracteres').optional(),
+    // Hacienda exige "Razón de referencia" pese a que el XSD la declara opcional
+    // (minOccurs="0") — confirmado con un rechazo real en SANDBOX (código -131).
+    razon: z.string().trim().min(1, 'Requerido').max(180, 'Máximo 180 caracteres'),
   })
   .superRefine((data, ctx) => {
     if (data.codigoReferencia === '99' && !data.codigoReferenciaOtro?.trim()) {

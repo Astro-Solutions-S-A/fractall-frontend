@@ -137,10 +137,10 @@ export function WizardStepMotivo({ state, dispatch }: WizardStepMotivoProps) {
           name="razon"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Razón</FormLabel>
+              <FormLabel>Razón *</FormLabel>
               <FormControl>
                 <Input
-                  placeholder="Detalle adicional (opcional)"
+                  placeholder="Motivo de la nota de crédito"
                   maxLength={180}
                   {...field}
                   value={field.value ?? ''}
