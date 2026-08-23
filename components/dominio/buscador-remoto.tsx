@@ -55,12 +55,14 @@ export function BuscadorRemoto<T>({
   const [etiquetaSeleccionada, setEtiquetaSeleccionada] = React.useState<string | null>(null);
 
   const debouncedQuery = useDebounce(query, debounceMs);
-  const consultaValida = debouncedQuery.trim().length > 0;
 
+  // Sin query todavía: al abrir, mostramos igual una lista rápida (el backend
+  // devuelve los primeros resultados del tenant) — el usuario no siempre
+  // recuerda el nombre exacto del cliente/producto que busca.
   const { data, isFetching, isError } = useQuery<T[], Error>({
     queryKey: [queryKey, debouncedQuery],
     queryFn: ({ signal }) => buscar(debouncedQuery, signal),
-    enabled: open && consultaValida,
+    enabled: open,
     staleTime: 60_000,
     retry: false,
   });
@@ -115,7 +117,7 @@ export function BuscadorRemoto<T>({
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
         <Command shouldFilter={false}>
           <CommandInput
-            placeholder="Escribí para buscar..."
+            placeholder="Buscar..."
             value={query}
             onValueChange={setQuery}
           />
@@ -128,23 +130,18 @@ export function BuscadorRemoto<T>({
               </div>
             )}
 
-            {/* Campo vacío — todavía no hay nada que buscar */}
-            {!isFetching && !consultaValida && (
-              <CommandEmpty>Escribí para buscar...</CommandEmpty>
-            )}
-
             {/* Error state — DISTINCT from "sin resultados" */}
-            {!isFetching && consultaValida && isError && (
+            {!isFetching && isError && (
               <CommandEmpty>Error al buscar. Intentá de nuevo.</CommandEmpty>
             )}
 
             {/* Sin resultados — DISTINCT from error */}
-            {!isFetching && consultaValida && !isError && resultados.length === 0 && (
+            {!isFetching && !isError && resultados.length === 0 && (
               <CommandEmpty>{mensajeSinResultados}</CommandEmpty>
             )}
 
-            {/* Results */}
-            {!isFetching && consultaValida && !isError && resultados.length > 0 && (
+            {/* Results — con query vacía, esto ya es la "lista rápida" inicial */}
+            {!isFetching && !isError && resultados.length > 0 && (
               <CommandGroup>
                 {resultados.map((item, index) => (
                   <CommandItem
