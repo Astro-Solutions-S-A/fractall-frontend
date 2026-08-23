@@ -24,3 +24,18 @@ export const TIPO_MEDIO_PAGO_LABELS: Record<string, string> = {
   '07': 'Plataforma digital',
   '99': 'Otros',
 };
+
+export const CODIGO_REFERENCIA_LABELS: Record<string, string> = {
+  '01': 'Anula documento de referencia',
+  '02': 'Corrige texto de documento de referencia',
+  '04': 'Referencia a otro documento',
+  '05': 'Sustituye comprobante provisional por contingencia',
+  '06': 'Devolución de mercancía',
+  '07': 'Sustituye comprobante electrónico',
+  '08': 'Factura endosada',
+  '09': 'Nota de crédito financiera',
+  '10': 'Nota de débito financiera',
+  '11': 'Proveedor no domiciliado',
+  '12': 'Crédito por exoneración posterior a la facturación',
+  '99': 'Otros',
+};

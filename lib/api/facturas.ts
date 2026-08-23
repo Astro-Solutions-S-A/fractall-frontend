@@ -3,6 +3,7 @@ import { fetchAutenticado } from '@/lib/api/fetch';
 export interface FacturaResumen {
   id: string;
   consecutivo: string;
+  tipoComprobante: string;
   clienteId: string;
   clienteNombre: string;
   ambienteHacienda: string;
@@ -21,6 +22,7 @@ export interface PaginaFacturas {
 export interface FiltrosFactura {
   cursor?: string;
   estado?: string;
+  tipoComprobante?: string;
   clienteId?: string;
   desde?: string;
   hasta?: string;
@@ -86,6 +88,7 @@ export interface FacturaDetalle {
   fechaRespuesta: string | null;
   ultimoResultadoConsulta: string | null;
   intentosEnvio: number | null;
+  facturaReferenciaId: string | null;
 }
 
 export async function obtenerFactura(id: string): Promise<FacturaDetalle | null> {
@@ -117,6 +120,7 @@ export async function listarFacturas(filtros: FiltrosFactura): Promise<PaginaFac
   const params = new URLSearchParams();
   if (filtros.cursor) params.set('cursor', filtros.cursor);
   if (filtros.estado) params.set('estado', filtros.estado);
+  if (filtros.tipoComprobante) params.set('tipoComprobante', filtros.tipoComprobante);
   if (filtros.clienteId) params.set('clienteId', filtros.clienteId);
   if (filtros.desde) params.set('desde', filtros.desde);
   if (filtros.hasta) params.set('hasta', filtros.hasta);

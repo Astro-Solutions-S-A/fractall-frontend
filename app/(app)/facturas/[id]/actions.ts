@@ -1,6 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { reenviarFactura } from '@/lib/api/facturas';
+import { obtenerFactura, reenviarFactura } from '@/lib/api/facturas';
 
 export async function accionReenviar(facturaId: string): Promise<{
   ok: boolean;
@@ -14,4 +14,12 @@ export async function accionReenviar(facturaId: string): Promise<{
 
   revalidatePath(`/facturas/${facturaId}`);
   return { ok: true };
+}
+
+// Estado post-creación (GENERADO/ENVIADO) no es final: el envío a Hacienda puede
+// resolverse fuera de la respuesta síncrona del POST — ver ComprobanteHaciendaPollingScheduledJob
+// en el backend. Este action solo consulta el estado actual para el polling del cliente.
+export async function accionConsultarEstado(facturaId: string): Promise<string | null> {
+  const factura = await obtenerFactura(facturaId);
+  return factura?.estado ?? null;
 }

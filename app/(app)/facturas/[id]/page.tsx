@@ -6,9 +6,11 @@ import { MontoDisplay } from '@/components/dominio/monto-display';
 import { BotonDescarga } from '@/components/dominio/boton-descarga';
 import { BotonCopiar } from '@/components/dominio/boton-copiar';
 import { ConPermiso } from '@/components/con-permiso';
+import { Button } from '@/components/ui/button';
 import { BotonReenvio } from './boton-reenvio';
+import { PollEstadoFactura } from './poll-estado-factura';
 import { TIPO_COMPROBANTE_LABELS, TIPO_MEDIO_PAGO_LABELS } from '@/lib/catalogos-hacienda';
-import { CaretLeft, Warning, XCircle } from '@phosphor-icons/react/dist/ssr';
+import { CaretLeft, NotePencil, Receipt, Warning, XCircle } from '@phosphor-icons/react/dist/ssr';
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -37,12 +39,17 @@ export default async function FacturaDetallePage({ params }: PageProps) {
   const puedeReenviar =
     factura.estado === 'ENVIADO' && factura.ultimoResultadoConsulta === 'ERROR_COMUNICACION';
 
+  const puedeEmitirNotaCreditoODebito =
+    factura.estado === 'ACEPTADO' && factura.tipoComprobante === '01';
+
   // Gap de backend: FacturaResponse no incluye moneda. Usar CRC por defecto.
   // TODO: eliminar este workaround cuando el backend lo exponga.
   const moneda = 'CRC' as const;
 
   return (
     <div className="space-y-6 max-w-4xl">
+      <PollEstadoFactura facturaId={id} estadoInicial={factura.estado} />
+
       {/* Encabezado */}
       <div>
         <Link
@@ -135,6 +142,19 @@ export default async function FacturaDetallePage({ params }: PageProps) {
               <div className="flex justify-between">
                 <dt className="text-grafito">Intentos de envío</dt>
                 <dd className="font-mono text-tinta">{factura.intentosEnvio}</dd>
+              </div>
+            )}
+            {factura.facturaReferenciaId && (
+              <div className="flex justify-between">
+                <dt className="text-grafito">Corrige a</dt>
+                <dd>
+                  <Link
+                    href={`/facturas/${factura.facturaReferenciaId}`}
+                    className="text-cosecha hover:underline"
+                  >
+                    Ver factura origen →
+                  </Link>
+                </dd>
               </div>
             )}
           </dl>
@@ -288,6 +308,24 @@ export default async function FacturaDetallePage({ params }: PageProps) {
           <ConPermiso codigo="factura.reenviar">
             <BotonReenvio facturaId={id} />
           </ConPermiso>
+        )}
+
+        {puedeEmitirNotaCreditoODebito && (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/facturas/${id}/nota-debito/nueva`}>
+              <NotePencil size={16} className="mr-1.5" />
+              Nota de débito
+            </Link>
+          </Button>
+        )}
+
+        {puedeEmitirNotaCreditoODebito && (
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/facturas/${id}/nota-credito/nueva`}>
+              <Receipt size={16} className="mr-1.5" />
+              Nota de crédito
+            </Link>
+          </Button>
         )}
       </div>
     </div>
