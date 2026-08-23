@@ -41,12 +41,15 @@ const COLUMNAS: Columna<FacturaResumen>[] = [
   {
     key: 'fechaEmision',
     encabezado: 'Fecha',
-    render: (f) =>
-      new Date(f.fechaEmision).toLocaleDateString('es-CR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      }),
+    // El backend manda una fecha pura (LocalDate, "YYYY-MM-DD"), sin hora. Pasarla por
+    // `new Date(...)` la interpreta como medianoche UTC y, al formatear sin `timeZone`
+    // explícito, retrocede un día en cualquier zona detrás de UTC (Costa Rica, UTC-6) —
+    // reformatear el string directamente evita ese salto de día.
+    render: (f) => {
+      if (!f.fechaEmision) return '—';
+      const [anio, mes, dia] = f.fechaEmision.split('-');
+      return `${dia}/${mes}/${anio}`;
+    },
   },
   {
     key: 'acciones',
