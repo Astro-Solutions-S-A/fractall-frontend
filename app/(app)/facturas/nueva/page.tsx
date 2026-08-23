@@ -76,7 +76,7 @@ export default function NuevaFacturaPage() {
   const [state, dispatch] = React.useReducer(wizardReducer, INITIAL_STATE);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 px-4 py-8">
+    <div className="mx-auto max-w-2xl space-y-8">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold">Nueva factura</h1>
         <p className="text-sm text-muted-foreground">

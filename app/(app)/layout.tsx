@@ -35,7 +35,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <SesionProvider perfil={perfil} empresas={empresas}>
         <div className="min-h-screen bg-papel flex">
           <Sidebar />
-          <div className="flex-1 flex flex-col">
+          <div className="flex-1 flex flex-col min-w-0">
             <Topbar />
             <main className="flex-1 px-lateral py-6 md:px-6">{children}</main>
           </div>
