@@ -23,13 +23,8 @@ export type LoginResponse =
   | { tipo: 'MFA_PENDIENTE'; data: MfaPendienteResponse }
   | { tipo: 'SELECCION_TENANT_REQUERIDA'; data: SeleccionTenantRequeridaResponse };
 
-// Shape de /auth/mfa/enrolar NO confirmado por backend — se necesita al
-// menos el secreto TOTP y/o la imagen QR (base64 o URI otpauth://) para
-// renderizar la pantalla de enrolamiento.
-// TODO: reemplazar por el tipo real en cuanto se confirme.
+// Shape de /auth/mfa/enrolar confirmado contra openapi.json (MfaEnrolamientoResponse).
 export interface MfaEnrolamientoResponse {
-  qrCodeBase64?: string;
-  secretoManual?: string;
-  otpauthUri?: string;
-  [key: string]: unknown;
+  qrCodeBase64Png?: string;
+  secretoBase32?: string;
 }

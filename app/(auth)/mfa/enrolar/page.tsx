@@ -16,7 +16,7 @@ export default async function MfaEnrolarPage() {
 
   if (!result.ok) redirect('/login');
 
-  const { qrCodeBase64, otpauthUri, secretoManual } = result.data;
+  const { qrCodeBase64Png, secretoBase32 } = result.data;
 
   return (
     <div className="space-y-6">
@@ -31,29 +31,23 @@ export default async function MfaEnrolarPage() {
       </div>
 
       <div className="space-y-4">
-        {qrCodeBase64 ? (
+        {qrCodeBase64Png && (
           <div className="flex justify-center">
             <img
-              src={`data:image/png;base64,${qrCodeBase64}`}
+              src={`data:image/png;base64,${qrCodeBase64Png}`}
               alt="Código QR de configuración"
               className="mx-auto"
             />
           </div>
-        ) : otpauthUri ? (
-          <p className="text-sm text-grafito">
-            <a href={otpauthUri} className="underline">
-              Abrir en aplicación autenticadora
-            </a>
-          </p>
-        ) : null}
+        )}
 
-        {secretoManual && (
+        {secretoBase32 && (
           <div className="space-y-1">
             <p className="text-sm text-grafito">
               Si no puedes escanear el QR, ingresa este código manualmente:
             </p>
             <p className="rounded bg-muted px-3 py-2 font-mono text-sm tracking-widest select-all">
-              {secretoManual}
+              {secretoBase32}
             </p>
           </div>
         )}
