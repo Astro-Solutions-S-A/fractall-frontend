@@ -13,19 +13,30 @@ const ESTADOS = [
   { value: 'RECHAZADO', label: 'Rechazado' },
 ];
 
+// Códigos Hacienda (ver TIPO_COMPROBANTE_LABELS) — solo los que este backend emite.
+const TIPOS_COMPROBANTE = [
+  { value: '', label: 'Todos los documentos' },
+  { value: '01', label: 'Factura Electrónica' },
+  { value: '02', label: 'Nota de Débito' },
+  { value: '03', label: 'Nota de Crédito' },
+  { value: '04', label: 'Tiquete Electrónico' },
+];
+
 interface FiltrosProps {
   estado?: string;
+  tipoComprobante?: string;
   desde?: string;
   hasta?: string;
 }
 
-export function FiltrosFactura({ estado, desde, hasta }: FiltrosProps) {
+export function FiltrosFactura({ estado, tipoComprobante, desde, hasta }: FiltrosProps) {
   const router = useRouter();
   const pathname = usePathname();
 
   function actualizarFiltro(clave: string, valor: string) {
     const params = new URLSearchParams();
     if (estado) params.set('estado', estado);
+    if (tipoComprobante) params.set('tipoComprobante', tipoComprobante);
     if (desde) params.set('desde', desde);
     if (hasta) params.set('hasta', hasta);
     // Sobrescribir el filtro que cambió
@@ -40,11 +51,11 @@ export function FiltrosFactura({ estado, desde, hasta }: FiltrosProps) {
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-4">
-      <div className="space-y-1 min-w-[180px]">
+    <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-end sm:gap-4">
+      <div className="space-y-1">
         <Label className="text-xs text-grafito">Estado</Label>
         <Select value={estado ?? '_all'} onValueChange={(v) => actualizarFiltro('estado', v === '_all' ? '' : v)}>
-          <SelectTrigger className="h-8 text-sm">
+          <SelectTrigger className="h-8 w-full text-sm sm:w-[180px]">
             <SelectValue placeholder="Todos" />
           </SelectTrigger>
           <SelectContent>
@@ -58,10 +69,29 @@ export function FiltrosFactura({ estado, desde, hasta }: FiltrosProps) {
       </div>
 
       <div className="space-y-1">
+        <Label className="text-xs text-grafito">Documento</Label>
+        <Select
+          value={tipoComprobante ?? '_all'}
+          onValueChange={(v) => actualizarFiltro('tipoComprobante', v === '_all' ? '' : v)}
+        >
+          <SelectTrigger className="h-8 w-full text-sm sm:w-[180px]">
+            <SelectValue placeholder="Todos" />
+          </SelectTrigger>
+          <SelectContent>
+            {TIPOS_COMPROBANTE.map((t) => (
+              <SelectItem key={t.value || '_all'} value={t.value || '_all'}>
+                {t.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1">
         <Label className="text-xs text-grafito">Desde</Label>
         <Input
           type="date"
-          className="h-8 text-sm w-36"
+          className="h-8 w-full text-sm sm:w-36"
           value={desde ?? ''}
           onChange={(e) => actualizarFiltro('desde', e.target.value)}
         />
@@ -71,7 +101,7 @@ export function FiltrosFactura({ estado, desde, hasta }: FiltrosProps) {
         <Label className="text-xs text-grafito">Hasta</Label>
         <Input
           type="date"
-          className="h-8 text-sm w-36"
+          className="h-8 w-full text-sm sm:w-36"
           value={hasta ?? ''}
           onChange={(e) => actualizarFiltro('hasta', e.target.value)}
         />
