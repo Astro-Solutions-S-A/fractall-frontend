@@ -13,7 +13,10 @@ const REGLAS_PASSWORD = [
   { label: 'Mínimo 8 caracteres', test: (p: string) => p.length >= 8 },
   { label: 'Una mayúscula', test: (p: string) => /[A-Z]/.test(p) },
   { label: 'Un número', test: (p: string) => /[0-9]/.test(p) },
-  { label: 'Un carácter especial', test: (p: string) => /[^a-zA-Z0-9]/.test(p) },
+  {
+    label: 'Un carácter especial (ej: ! @ # $ % & * - _ .)',
+    test: (p: string) => /[^a-zA-Z0-9]/.test(p),
+  },
 ];
 
 export default function RegistroPage() {
@@ -22,7 +25,11 @@ export default function RegistroPage() {
     null
   );
 
+  const [nombre, setNombre] = useState('');
+  const [email, setEmail] = useState('');
+  const [razonSocial, setRazonSocial] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmarPassword, setConfirmarPassword] = useState('');
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [mostrarConfirmar, setMostrarConfirmar] = useState(false);
 
@@ -49,8 +56,31 @@ export default function RegistroPage() {
 
       <form action={formAction} className="space-y-4">
         <div className="space-y-1">
+          <Label htmlFor="razonSocial">Razón social</Label>
+          <Input
+            id="razonSocial"
+            name="razonSocial"
+            type="text"
+            required
+            value={razonSocial}
+            onChange={e => setRazonSocial(e.target.value)}
+          />
+          {estado?.campo === 'razonSocial' && (
+            <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
+          )}
+        </div>
+
+        <div className="space-y-1">
           <Label htmlFor="nombre">Nombre completo</Label>
-          <Input id="nombre" name="nombre" type="text" autoComplete="name" required />
+          <Input
+            id="nombre"
+            name="nombre"
+            type="text"
+            autoComplete="name"
+            required
+            value={nombre}
+            onChange={e => setNombre(e.target.value)}
+          />
           {estado?.campo === 'nombre' && (
             <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
           )}
@@ -58,7 +88,15 @@ export default function RegistroPage() {
 
         <div className="space-y-1">
           <Label htmlFor="email">Correo electrónico</Label>
-          <Input id="email" name="email" type="email" autoComplete="email" required />
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
           {estado?.campo === 'email' && (
             <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
           )}
@@ -120,6 +158,8 @@ export default function RegistroPage() {
               type={mostrarConfirmar ? 'text' : 'password'}
               autoComplete="new-password"
               required
+              value={confirmarPassword}
+              onChange={e => setConfirmarPassword(e.target.value)}
               className="pr-10"
             />
             <button
@@ -132,14 +172,6 @@ export default function RegistroPage() {
             </button>
           </div>
           {estado?.campo === 'confirmarPassword' && (
-            <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
-          )}
-        </div>
-
-        <div className="space-y-1">
-          <Label htmlFor="razonSocial">Razón social</Label>
-          <Input id="razonSocial" name="razonSocial" type="text" required />
-          {estado?.campo === 'razonSocial' && (
             <p className="text-sm text-estado-rechazado">{estado.mensaje}</p>
           )}
         </div>
