@@ -3818,7 +3818,21 @@
           "status": {
             "type": "string"
           },
-          "tieneCertificado": {
+          "certificadoPorAmbiente": {
+            "$ref": "#/components/schemas/EstadoAmbientesResponse"
+          },
+          "credencialesPorAmbiente": {
+            "$ref": "#/components/schemas/EstadoAmbientesResponse"
+          }
+        }
+      },
+      "EstadoAmbientesResponse": {
+        "type": "object",
+        "properties": {
+          "sandbox": {
+            "type": "boolean"
+          },
+          "produccion": {
             "type": "boolean"
           }
         }

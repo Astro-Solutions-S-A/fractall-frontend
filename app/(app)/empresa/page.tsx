@@ -3,7 +3,6 @@ import type { AmbienteHacienda } from '@/lib/api/empresa';
 import { BadgeEstadoEmpresa } from './badge-estado-empresa';
 import { FormularioDatosFiscales } from './formulario-datos-fiscales';
 import { FormularioConfiguracionHacienda } from './formulario-configuracion-hacienda';
-import { SelectorAmbiente } from './selector-ambiente';
 
 export default async function EmpresaPage() {
   const empresa = await obtenerEmpresa();
@@ -40,26 +39,16 @@ export default async function EmpresaPage() {
 
           <section className="space-y-4">
             <div>
-              <h2 className="font-display text-lg font-semibold text-tinta">Ambiente activo</h2>
-              <p className="text-sm text-grafito mt-1">
-                Cambie el ambiente de facturación en uso sin tocar las credenciales.
-              </p>
-            </div>
-            <SelectorAmbiente ambienteActual={empresa.ambienteHacienda as AmbienteHacienda | undefined} />
-          </section>
-
-          <div className="border-t border-arena" />
-
-          <section className="space-y-4">
-            <div>
               <h2 className="font-display text-lg font-semibold text-tinta">Configuración de Hacienda</h2>
               <p className="text-sm text-grafito mt-1">
-                Seleccione el ambiente y configure el certificado digital y las credenciales ATV.
+                Elija el ambiente para ver y configurar su certificado digital y credenciales ATV,
+                y actívelo para que las facturas se emitan ahí.
               </p>
             </div>
             <FormularioConfiguracionHacienda
-              tieneCertificado={empresa.tieneCertificado}
-              ambienteActual={empresa.ambienteHacienda as AmbienteHacienda | undefined}
+              ambienteActivo={(empresa.ambienteHacienda as AmbienteHacienda | undefined) ?? 'SANDBOX'}
+              certificadoPorAmbiente={empresa.certificadoPorAmbiente}
+              credencialesPorAmbiente={empresa.credencialesPorAmbiente}
             />
           </section>
         </>

@@ -1,5 +1,10 @@
 import { fetchAutenticado } from '@/lib/api/fetch';
 
+export interface EstadoPorAmbiente {
+  sandbox: boolean;
+  produccion: boolean;
+}
+
 export interface EmpresaResponse {
   id: string;
   razonSocial?: string;
@@ -16,7 +21,8 @@ export interface EmpresaResponse {
   email?: string;
   ambienteHacienda?: string;
   status: string;
-  tieneCertificado: boolean;
+  certificadoPorAmbiente: EstadoPorAmbiente;
+  credencialesPorAmbiente: EstadoPorAmbiente;
 }
 
 export interface ActualizarDatosFiscalesInput {
