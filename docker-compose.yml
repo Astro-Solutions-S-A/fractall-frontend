@@ -11,6 +11,10 @@
 #     http://app:8080                          (cuando corre junto al backend en la misma red)
 #     http://host.docker.internal:8088         (backend en el host fuera de Docker)
 #
+# PORT:
+#   Puerto en el que escucha el contenedor, tanto para el mapeo de puertos
+#   como para el healthcheck. Sin definir en .env, cae al default 3355.
+#
 # PRODUCCIÓN INTEGRADA:
 #   Cuando el backend se mueva a red_interna exclusivamente, usar
 #   infra/docker-compose.frontend.snippet.yml fusionado en el compose del backend.
@@ -21,13 +25,14 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "3355:3355"
+      - "${PORT:-3355}:${PORT:-3355}"
     environment:
       - NODE_ENV=production
+      - PORT=${PORT:-3355}
       - BACKEND_URL=${BACKEND_URL}
       - COOKIE_SECRET=${COOKIE_SECRET}
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:3355/api/health"]
+      test: ["CMD", "wget", "-qO-", "http://localhost:${PORT:-3355}/api/health"]
       interval: 15s
       timeout: 5s
       start_period: 20s

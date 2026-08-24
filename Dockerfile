@@ -29,10 +29,14 @@ COPY --from=build --chown=nextjs:nextjs /app/public ./public
 
 USER nextjs
 
+# Default de build — el contenedor en ejecución puede sobrescribirlo (ver
+# PORT en .env / docker-compose.yml). El server.js standalone de Next.js lee
+# process.env.PORT automáticamente, así que un valor distinto en runtime ya
+# alcanza para levantar en otro puerto sin tocar código.
 ENV PORT=3355
 EXPOSE 3355
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-    CMD wget -qO- http://localhost:3355/api/health || exit 1
+    CMD wget -qO- http://localhost:${PORT}/api/health || exit 1
 
 CMD ["node", "server.js"]
