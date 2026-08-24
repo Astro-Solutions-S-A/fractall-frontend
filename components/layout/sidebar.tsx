@@ -106,7 +106,7 @@ export function SidebarEmpresaSelector({ onNavigate }: { onNavigate?: () => void
 // hamburguesa del Topbar (ver components/layout/mobile-sidebar.tsx).
 export function Sidebar() {
   return (
-    <aside className="hidden md:flex w-56 shrink-0 border-r border-arena bg-lino flex-col min-h-screen">
+    <aside className="hidden md:flex w-56 shrink-0 border-r border-arena bg-lino flex-col sticky top-0 h-screen overflow-y-auto">
       <div className="px-4 py-5 border-b border-arena">
         <span className="font-display text-lg font-semibold text-tinta tracking-tight">
           FRACTALL
