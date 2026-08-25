@@ -1,11 +1,11 @@
-import { obtenerEmpresa } from '@/lib/api/empresa';
+import { obtenerEmpresa, obtenerConsecutivos } from '@/lib/api/empresa';
 import type { AmbienteHacienda } from '@/lib/api/empresa';
 import { BadgeEstadoEmpresa } from './badge-estado-empresa';
 import { FormularioDatosFiscales } from './formulario-datos-fiscales';
-import { FormularioConfiguracionHacienda } from './formulario-configuracion-hacienda';
+import { SeccionAmbiente } from './seccion-ambiente';
 
 export default async function EmpresaPage() {
-  const empresa = await obtenerEmpresa();
+  const [empresa, consecutivos] = await Promise.all([obtenerEmpresa(), obtenerConsecutivos()]);
 
   if (!empresa) {
     return (
@@ -37,20 +37,12 @@ export default async function EmpresaPage() {
         <>
           <div className="border-t border-arena" />
 
-          <section className="space-y-4">
-            <div>
-              <h2 className="font-display text-lg font-semibold text-tinta">Configuración de Hacienda</h2>
-              <p className="text-sm text-grafito mt-1">
-                Elija el ambiente para ver y configurar su certificado digital y credenciales ATV,
-                y actívelo para que las facturas se emitan ahí.
-              </p>
-            </div>
-            <FormularioConfiguracionHacienda
-              ambienteActivo={(empresa.ambienteHacienda as AmbienteHacienda | undefined) ?? 'SANDBOX'}
-              certificadoPorAmbiente={empresa.certificadoPorAmbiente}
-              credencialesPorAmbiente={empresa.credencialesPorAmbiente}
-            />
-          </section>
+          <SeccionAmbiente
+            ambienteActivo={(empresa.ambienteHacienda as AmbienteHacienda | undefined) ?? 'SANDBOX'}
+            certificadoPorAmbiente={empresa.certificadoPorAmbiente}
+            credencialesPorAmbiente={empresa.credencialesPorAmbiente}
+            consecutivos={consecutivos}
+          />
         </>
       )}
     </div>

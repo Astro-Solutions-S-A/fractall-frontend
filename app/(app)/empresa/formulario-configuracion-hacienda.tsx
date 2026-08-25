@@ -17,14 +17,7 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { accionCambiarAmbiente, accionCargarCertificado, accionConfigurarCredenciales } from './actions';
+import { accionCargarCertificado, accionConfigurarCredenciales } from './actions';
 
 const CertificadoSchema = z.object({
   pin: z.string().min(1, 'El PIN es requerido'),
@@ -39,7 +32,7 @@ type CertificadoValues = z.infer<typeof CertificadoSchema>;
 type CredencialesValues = z.infer<typeof CredencialesSchema>;
 
 interface Props {
-  ambienteActivo: AmbienteHacienda;
+  ambiente: AmbienteHacienda;
   certificadoPorAmbiente: EstadoPorAmbiente;
   credencialesPorAmbiente: EstadoPorAmbiente;
 }
@@ -50,18 +43,10 @@ const CLAVE_POR_AMBIENTE: Record<AmbienteHacienda, keyof EstadoPorAmbiente> = {
 };
 
 export function FormularioConfiguracionHacienda({
-  ambienteActivo,
+  ambiente,
   certificadoPorAmbiente,
   credencialesPorAmbiente,
 }: Props) {
-  // Un solo selector para toda la sección: el ambiente elegido acá es tanto "cuál
-  // estoy viendo/editando" como el que recibiría el certificado/credenciales que
-  // se suban — evita el desajuste de tener dos selectores de ambiente
-  // desincronizados en la misma página.
-  const [ambiente, setAmbiente] = useState<AmbienteHacienda>(ambienteActivo);
-  const [isPendingActivar, setIsPendingActivar] = useState(false);
-
-  const esAmbienteActivo = ambiente === ambienteActivo;
   const claveAmbiente = CLAVE_POR_AMBIENTE[ambiente];
   const tieneCertificado = certificadoPorAmbiente[claveAmbiente];
   const tieneCredenciales = credencialesPorAmbiente[claveAmbiente];
@@ -70,20 +55,6 @@ export function FormularioConfiguracionHacienda({
   const [isPendingCred, setIsPendingCred] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-
-  async function handleActivarAmbiente() {
-    setIsPendingActivar(true);
-    try {
-      const result = await accionCambiarAmbiente(ambiente);
-      if (result && 'error' in result) {
-        toast.error(result.error.mensaje);
-      } else {
-        toast.success(`Ambiente ${ambiente === 'SANDBOX' ? 'Sandbox' : 'Producción'} activado`);
-      }
-    } finally {
-      setIsPendingActivar(false);
-    }
-  }
 
   const formCert = useForm<CertificadoValues>({
     resolver: zodResolver(CertificadoSchema),
@@ -161,40 +132,6 @@ export function FormularioConfiguracionHacienda({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-1.5">
-        <label className="text-sm font-medium leading-none">Ambiente</label>
-        <div className="flex items-center gap-3">
-          <Select value={ambiente} onValueChange={(v) => setAmbiente(v as AmbienteHacienda)}>
-            <SelectTrigger className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="SANDBOX">Sandbox</SelectItem>
-              <SelectItem value="PRODUCCION">Producción</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {esAmbienteActivo ? (
-            <span className="text-xs font-medium text-estado-aceptado">
-              ● Es el ambiente activo — acá se emiten las facturas
-            </span>
-          ) : (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleActivarAmbiente}
-              disabled={isPendingActivar}
-            >
-              {isPendingActivar ? 'Activando...' : 'Activar este ambiente'}
-            </Button>
-          )}
-        </div>
-        <p className="text-xs text-grafito">
-          El certificado y las credenciales de abajo son específicos del ambiente seleccionado.
-        </p>
-      </div>
-
       <div className="border-t border-arena pt-6">
         <p className="text-sm font-medium text-tinta mb-4">Certificado digital (.p12)</p>
         <Form {...formCert}>

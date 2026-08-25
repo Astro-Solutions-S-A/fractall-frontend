@@ -5,8 +5,14 @@ import {
   cargarCertificado,
   configurarCredenciales,
   cambiarAmbiente,
+  fijarConsecutivo,
 } from '@/lib/api/empresa';
-import type { EmpresaError, AmbienteHacienda, ConfigurarCredencialesInput } from '@/lib/api/empresa';
+import type {
+  EmpresaError,
+  AmbienteHacienda,
+  ConfigurarCredencialesInput,
+  FijarConsecutivoInput,
+} from '@/lib/api/empresa';
 import type { DatosFiscalesFormValues } from './formulario-datos-fiscales';
 
 export type ActionResult = { error: EmpresaError } | undefined | void;
@@ -67,6 +73,16 @@ export async function accionCambiarAmbiente(
   ambiente: AmbienteHacienda
 ): Promise<ActionResult> {
   const resultado = await cambiarAmbiente(ambiente);
+
+  if (!resultado.ok) return { error: resultado.error };
+
+  revalidatePath('/empresa');
+}
+
+export async function accionFijarConsecutivo(
+  input: FijarConsecutivoInput
+): Promise<ActionResult> {
+  const resultado = await fijarConsecutivo(input);
 
   if (!resultado.ok) return { error: resultado.error };
 
