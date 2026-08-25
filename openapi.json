@@ -1522,6 +1522,66 @@
         ]
       }
     },
+    "/empresa/consecutivos": {
+      "get": {
+        "tags": [
+          "Empresa"
+        ],
+        "summary": "Consultar los consecutivos actuales por ambiente y tipo de comprobante",
+        "operationId": "consultarConsecutivos",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsecutivosResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "Empresa"
+        ],
+        "summary": "Fijar el consecutivo de un tipo de comprobante en un ambiente",
+        "operationId": "fijarConsecutivo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FijarConsecutivoRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/empresa/ambiente": {
       "patch": {
         "tags": [
@@ -3610,6 +3670,30 @@
           }
         }
       },
+      "FijarConsecutivoRequest": {
+        "type": "object",
+        "properties": {
+          "ambiente": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "SANDBOX|PRODUCCION"
+          },
+          "tipoComprobante": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "01|02|03|04"
+          },
+          "nuevoValor": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "ambiente",
+          "nuevoValor",
+          "tipoComprobante"
+        ]
+      },
       "CambiarAmbienteRequest": {
         "type": "object",
         "properties": {
@@ -3834,6 +3918,38 @@
           },
           "produccion": {
             "type": "boolean"
+          }
+        }
+      },
+      "ConsecutivosAmbienteResponse": {
+        "type": "object",
+        "properties": {
+          "facturaElectronica": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notaDebito": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "notaCredito": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "tiquete": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ConsecutivosResponse": {
+        "type": "object",
+        "properties": {
+          "sandbox": {
+            "$ref": "#/components/schemas/ConsecutivosAmbienteResponse"
+          },
+          "produccion": {
+            "$ref": "#/components/schemas/ConsecutivosAmbienteResponse"
           }
         }
       },
