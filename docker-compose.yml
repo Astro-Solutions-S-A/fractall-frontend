@@ -14,6 +14,8 @@
 # PORT:
 #   Puerto en el que escucha el contenedor, tanto para el mapeo de puertos
 #   como para el healthcheck. Sin definir en .env, cae al default 3355.
+#   Se publica solo en 127.0.0.1: en la VM el único ingreso es Cloudflare
+#   Tunnel (cloudflared en el host → http://127.0.0.1:3355), nunca 0.0.0.0.
 #
 # PRODUCCIÓN INTEGRADA:
 #   Cuando el backend se mueva a red_interna exclusivamente, usar
@@ -25,7 +27,7 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "${PORT:-3355}:${PORT:-3355}"
+      - "127.0.0.1:${PORT:-3355}:${PORT:-3355}"
     environment:
       - NODE_ENV=production
       - PORT=${PORT:-3355}
