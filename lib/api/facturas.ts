@@ -1,5 +1,13 @@
 import { fetchAutenticado } from '@/lib/api/fetch';
 
+export type EstadoFactura =
+  | 'GENERADO'
+  | 'FIRMADO'
+  | 'ENVIADO'
+  | 'ACEPTADO'
+  | 'RECHAZADO'
+  | 'ERROR';
+
 export interface FacturaResumen {
   id: string;
   consecutivo: string;
@@ -9,7 +17,7 @@ export interface FacturaResumen {
   ambienteHacienda: string;
   moneda: 'CRC' | 'USD';
   total: number;
-  estado: 'GENERADO' | 'FIRMADO' | 'ENVIADO' | 'ACEPTADO' | 'RECHAZADO';
+  estado: EstadoFactura;
   ultimoResultadoConsulta: string | null;
   fechaEmision: string;
 }
@@ -75,7 +83,7 @@ export interface FacturaDetalle {
   tipoComprobante: string;
   consecutivo: string;
   claveNumerica: string;
-  estado: 'GENERADO' | 'FIRMADO' | 'ENVIADO' | 'ACEPTADO' | 'RECHAZADO';
+  estado: EstadoFactura;
   fechaEmision: string;
   condicionVentaOtros: string | null;
   codigoActividadReceptor: string | null;
@@ -89,13 +97,20 @@ export interface FacturaDetalle {
   ultimoResultadoConsulta: string | null;
   intentosEnvio: number | null;
   facturaReferenciaId: string | null;
+  /** Calculated by the backend (ADR-055/ADR-056). Clients must not replicate the rule. */
+  reenviable: boolean;
+}
+
+// A missing `reenviable` field is treated as false.
+function normalizarFactura(data: FacturaDetalle): FacturaDetalle {
+  return { ...data, reenviable: data.reenviable === true };
 }
 
 export async function obtenerFactura(id: string): Promise<FacturaDetalle | null> {
   const res = await fetchAutenticado(`/facturas/${id}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Error al obtener factura: ${res.status}`);
-  return res.json();
+  return normalizarFactura(await res.json());
 }
 
 export async function reenviarFactura(id: string): Promise<{
@@ -112,7 +127,7 @@ export async function reenviarFactura(id: string): Promise<{
     const body = await res.json().catch(() => ({ mensaje: 'Error al reenviar la factura.' }));
     return { ok: false, error: body.mensaje };
   }
-  const factura = await res.json();
+  const factura = normalizarFactura(await res.json());
   return { ok: true, factura };
 }
 

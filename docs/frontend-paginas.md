@@ -96,9 +96,9 @@ Redirección simple a `/facturas` en la v1 — no se construye un resumen/analí
 |---|---|
 | Listado | `GET /facturas?estado=&clienteId=&desde=&hasta=&cursor=&limit=` |
 | Creación (wizard) | `POST /facturas` — pasos: selección de cliente (con exoneración activa si aplica) → líneas de producto → medios de pago/otros cargos → confirmación. |
-| Detalle | `GET /facturas/{id}` — estado del ciclo `GENERADO → FIRMADO → ENVIADO → ACEPTADO/RECHAZADO`, `codigoRespuesta`/`mensajeRespuesta` en caso de rechazo. |
+| Detalle | `GET /facturas/{id}` — estado del ciclo `GENERADO → FIRMADO → ENVIADO → ACEPTADO/RECHAZADO` (más `ERROR` cuando el envío falla), `codigoRespuesta`/`mensajeRespuesta` en caso de rechazo o error. |
 | Descarga de entregables | `GET /facturas/{id}/pdf`, `GET /facturas/{id}/xml/factura`, `GET /facturas/{id}/xml/respuesta` |
-| Reenvío | `POST /facturas/{id}/reenviar` — botón visible solo si `ultimoResultadoConsulta = 'ERROR_COMUNICACION'`, gatillado por `<ConPermiso codigo="factura.reenviar">`. |
+| Reenvío | `POST /facturas/{id}/reenviar` — botón visible solo si `reenviable = true` (calculado por el backend, ADR-055/ADR-056; el frontend no replica la regla), gatillado por `<ConPermiso codigo="factura.reenviar">`. |
 
 #### `perfil`
 | Elemento | Endpoint(s) |

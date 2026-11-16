@@ -49,6 +49,14 @@
       "description": "Configuración fiscal, certificado y credenciales de Hacienda"
     },
     {
+      "name": "Reportes",
+      "description": "Reportes fiscales agregados por período"
+    },
+    {
+      "name": "Usuarios",
+      "description": "Invitación y administración de miembros de la empresa"
+    },
+    {
       "name": "Notas de crédito",
       "description": "Emisión de notas de crédito electrónicas"
     },
@@ -58,6 +66,115 @@
     }
   ],
   "paths": {
+    "/usuarios/{usuarioId}/suspender": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Suspender a un miembro de la empresa activa",
+        "operationId": "suspender",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/usuarios/invitar": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Invitar a una persona a la empresa activa",
+        "operationId": "invitar",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvitarUsuarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/usuarios/invitacion/{token}/aceptar": {
+      "post": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Aceptar una invitación como invitado que ya tiene cuenta",
+        "operationId": "aceptar",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/tiquetes": {
       "post": {
         "tags": [
@@ -428,6 +545,118 @@
               "*/*": {
                 "schema": {
                   "$ref": "#/components/schemas/FacturaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/facturas/{id}/cobros": {
+      "get": {
+        "tags": [
+          "Facturas"
+        ],
+        "summary": "Historial de cobros de una factura",
+        "operationId": "listarCobros",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistorialCobrosResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Facturas"
+        ],
+        "summary": "Registrar un cobro sobre una factura a plazo",
+        "operationId": "registrarCobroFactura",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrarCobroRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Cobro registrado exitosamente",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/CobroRegistradoResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Factura fuera de alcance o medio de pago inválido",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Factura no encontrada",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Comprobante no aceptado o monto excede el saldo",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "$ref": "#/components/schemas/MensajeResponse"
                 }
               }
             }
@@ -959,6 +1188,37 @@
         }
       }
     },
+    "/auth/registro/invitacion": {
+      "post": {
+        "tags": [
+          "Autenticación"
+        ],
+        "summary": "Registrar una cuenta nueva a partir de una invitación",
+        "operationId": "registrarPorInvitacion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistroPorInvitacionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/refrescar": {
       "post": {
         "tags": [
@@ -1462,6 +1722,53 @@
         ]
       }
     },
+    "/usuarios/{usuarioId}/rol": {
+      "patch": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Cambiar el rol de un miembro de la empresa activa",
+        "operationId": "cambiarRol",
+        "parameters": [
+          {
+            "name": "usuarioId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CambiarRolRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/empresa": {
       "get": {
         "tags": [
@@ -1782,13 +2089,319 @@
         ]
       }
     },
+    "/usuarios": {
+      "get": {
+        "tags": [
+          "Usuarios"
+        ],
+        "summary": "Listar miembros de la empresa activa",
+        "operationId": "listar_3",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "*/*": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reportes/iva": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Reporte de débito fiscal de IVA por período",
+        "operationId": "obtener_2",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReporteIvaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reportes/iva/pdf": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Reporte de débito fiscal de IVA por período (PDF)",
+        "operationId": "pdf",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reportes/iva/excel": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Reporte de débito fiscal de IVA por período (Excel)",
+        "operationId": "excel",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reportes/flujo-caja": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Reporte de flujo de caja (ventas, cobros, cartera pendiente) por período",
+        "operationId": "obtener_3",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReporteFlujoCajaResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reportes/flujo-caja/pdf": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Reporte de flujo de caja (ventas, cobros, cartera pendiente) por período (PDF)",
+        "operationId": "pdf_1",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/reportes/flujo-caja/excel": {
+      "get": {
+        "tags": [
+          "Reportes"
+        ],
+        "summary": "Reporte de flujo de caja (ventas, cobros, cartera pendiente) por período (Excel)",
+        "operationId": "excel_1",
+        "parameters": [
+          {
+            "name": "desde",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "hasta",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/facturas/{id}": {
       "get": {
         "tags": [
           "Facturas"
         ],
         "summary": "Obtener factura por id",
-        "operationId": "obtener_2",
+        "operationId": "obtener_4",
         "parameters": [
           {
             "name": "id",
@@ -2311,6 +2924,38 @@
   },
   "components": {
     "schemas": {
+      "InvitarUsuarioRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "Email of the person being invited",
+            "example": "nuevo@empresa.com",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "rolCodigo": {
+            "type": "string",
+            "description": "Role code to assign once the invitation is accepted",
+            "example": "CONSULTA",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "email",
+          "rolCodigo"
+        ]
+      },
+      "MensajeResponse": {
+        "type": "object",
+        "description": "Generic message response used for errors and confirmations",
+        "properties": {
+          "mensaje": {
+            "type": "string",
+            "description": "Human-readable message. For 400 validation errors, format is 'fieldPath: message; fieldPath2: message2'"
+          }
+        }
+      },
       "CodigoComercialRequest": {
         "type": "object",
         "properties": {
@@ -2357,7 +3002,7 @@
           "totalIvaDevuelto": {
             "type": "number",
             "description": "Total de IVA devuelto al cliente",
-            "example": 0
+            "example": 0.0
           },
           "medioPago": {
             "type": "string",
@@ -2691,6 +3336,10 @@
           "intentosEnvio": {
             "type": "integer",
             "format": "int32"
+          },
+          "reenviable": {
+            "type": "boolean",
+            "description": "true si el comprobante admite POST /facturas/{id}/reenviar: estado FIRMADO o ERROR, XML firmado persistido y sin un reenvío manual en curso (ADR-055, ADR-056). Calculado en backend."
           }
         }
       },
@@ -2848,16 +3497,6 @@
           }
         }
       },
-      "MensajeResponse": {
-        "type": "object",
-        "description": "Generic message response used for errors and confirmations",
-        "properties": {
-          "mensaje": {
-            "type": "string",
-            "description": "Human-readable message. For 400 validation errors, format is 'fieldPath: message; fieldPath2: message2'"
-          }
-        }
-      },
       "CrearNotaDebitoRequest": {
         "type": "object",
         "properties": {
@@ -2993,7 +3632,7 @@
           "totalIvaDevuelto": {
             "type": "number",
             "description": "Total VAT returned to the client (IVA devuelto)",
-            "example": 0
+            "example": 0.0
           },
           "medioPago": {
             "type": "string",
@@ -3163,6 +3802,109 @@
           "fechaEmisionIr"
         ]
       },
+      "RegistrarCobroRequest": {
+        "type": "object",
+        "properties": {
+          "montoCobrado": {
+            "type": "number",
+            "description": "Monto cobrado, mayor a cero",
+            "minimum": 1e-05
+          },
+          "medioPago": {
+            "type": "string",
+            "description": "Código de medio de pago (catálogo FE v4.4)",
+            "example": "04",
+            "maxLength": 2,
+            "minLength": 2
+          },
+          "referencia": {
+            "type": "string",
+            "description": "Detalle libre, usado por ejemplo cuando medioPago='99 Otros'",
+            "maxLength": 100,
+            "minLength": 0
+          },
+          "fechaCobro": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fecha en que se recibió el cobro; si se omite, se usa la fecha/hora actual"
+          }
+        },
+        "required": [
+          "montoCobrado"
+        ]
+      },
+      "CobroFacturaResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facturaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "montoCobrado": {
+            "type": "number"
+          },
+          "fechaCobro": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "medioPago": {
+            "type": "string"
+          },
+          "referencia": {
+            "type": "string"
+          },
+          "registradoPor": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CobroRegistradoResponse": {
+        "type": "object",
+        "properties": {
+          "cobro": {
+            "$ref": "#/components/schemas/CobroFacturaResponse"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/FacturaEstadoCobroResponse"
+          }
+        }
+      },
+      "FacturaEstadoCobroResponse": {
+        "type": "object",
+        "properties": {
+          "facturaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalNotaCredito": {
+            "type": "number"
+          },
+          "totalNeto": {
+            "type": "number"
+          },
+          "totalCobrado": {
+            "type": "number"
+          },
+          "saldoPendiente": {
+            "type": "number"
+          },
+          "estadoCobro": {
+            "type": "string"
+          }
+        }
+      },
       "ConfigurarCredencialHaciendaRequest": {
         "type": "object",
         "properties": {
@@ -3244,7 +3986,7 @@
           "precioVenta": {
             "type": "number",
             "description": "Unit sale price (non-negative)",
-            "example": 1500,
+            "example": 1500.0,
             "minimum": 0
           },
           "activo": {
@@ -3508,6 +4250,40 @@
           }
         }
       },
+      "RegistroPorInvitacionRequest": {
+        "type": "object",
+        "properties": {
+          "invitacionToken": {
+            "type": "string",
+            "description": "Raw invitation token received by email",
+            "minLength": 1
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Full name of the new account owner",
+            "example": "María García",
+            "maxLength": 255,
+            "minLength": 0
+          },
+          "password": {
+            "type": "string",
+            "description": "Password (8–72 characters)",
+            "example": "S3cr3t!abc",
+            "maxLength": 72,
+            "minLength": 8
+          },
+          "activarMfa": {
+            "type": "boolean",
+            "description": "Whether this user requires MFA to log in. Defaults to true when omitted.",
+            "example": true
+          }
+        },
+        "required": [
+          "invitacionToken",
+          "nombre",
+          "password"
+        ]
+      },
       "RefrescarTokenRequest": {
         "type": "object",
         "properties": {
@@ -3604,6 +4380,20 @@
             "description": "Minimal-scope JWT (5 min) to exchange against /auth/seleccionar-tenant"
           }
         }
+      },
+      "CambiarRolRequest": {
+        "type": "object",
+        "properties": {
+          "rolCodigo": {
+            "type": "string",
+            "description": "New role code to assign to the member",
+            "example": "ADMIN_EMPRESA",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "rolCodigo"
+        ]
       },
       "ActualizarDatosFiscalesRequest": {
         "type": "object",
@@ -3797,6 +4587,335 @@
           }
         }
       },
+      "FilaDetalleIva": {
+        "type": "object",
+        "properties": {
+          "fechaEmision": {
+            "type": "string",
+            "format": "date"
+          },
+          "tipoComprobante": {
+            "type": "string"
+          },
+          "consecutivo": {
+            "type": "string"
+          },
+          "claveNumerica": {
+            "type": "string"
+          },
+          "facturaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clienteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facturaReferenciaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numeroLinea": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "gravado": {
+            "type": "boolean"
+          },
+          "porcentajeImpuesto": {
+            "type": "number"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "impuestoBruto": {
+            "type": "number"
+          },
+          "montoExoneracion": {
+            "type": "number"
+          },
+          "impuestoNeto": {
+            "type": "number"
+          },
+          "signo": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FilaResumenIva": {
+        "type": "object",
+        "properties": {
+          "gravado": {
+            "type": "boolean"
+          },
+          "porcentajeImpuesto": {
+            "type": "number"
+          },
+          "baseImponible": {
+            "type": "number"
+          },
+          "impuestoBruto": {
+            "type": "number"
+          },
+          "exoneraciones": {
+            "type": "number"
+          },
+          "impuestoNeto": {
+            "type": "number"
+          }
+        }
+      },
+      "ReporteIvaResponse": {
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date"
+          },
+          "resumen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilaResumenIva"
+            }
+          },
+          "detalle": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilaDetalleIva"
+            }
+          },
+          "totalDebitoFiscal": {
+            "type": "number"
+          }
+        }
+      },
+      "CarteraPendiente": {
+        "type": "object",
+        "properties": {
+          "fechaCorte": {
+            "type": "string",
+            "format": "date"
+          },
+          "total": {
+            "type": "number"
+          },
+          "cantidadFacturas": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ComparativoPeriodoAnterior": {
+        "type": "object",
+        "properties": {
+          "desdeAnterior": {
+            "type": "string",
+            "format": "date"
+          },
+          "hastaAnterior": {
+            "type": "string",
+            "format": "date"
+          },
+          "ventasAnterior": {
+            "type": "number"
+          },
+          "cobrosAnterior": {
+            "type": "number"
+          },
+          "variacionVentas": {
+            "type": "number"
+          },
+          "variacionCobros": {
+            "type": "number"
+          }
+        }
+      },
+      "FilaCobrosPorMedioPago": {
+        "type": "object",
+        "properties": {
+          "medioPago": {
+            "type": "string"
+          },
+          "descripcionMedioPago": {
+            "type": "string"
+          },
+          "cantidadCobros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "number"
+          }
+        }
+      },
+      "FilaDetalleCobro": {
+        "type": "object",
+        "properties": {
+          "fechaCobro": {
+            "type": "string",
+            "format": "date"
+          },
+          "cobroId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facturaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consecutivoFactura": {
+            "type": "string"
+          },
+          "condicionVenta": {
+            "type": "string"
+          },
+          "medioPago": {
+            "type": "string"
+          },
+          "descripcionMedioPago": {
+            "type": "string"
+          },
+          "referencia": {
+            "type": "string"
+          },
+          "montoCobrado": {
+            "type": "number"
+          }
+        }
+      },
+      "FilaDetalleVenta": {
+        "type": "object",
+        "properties": {
+          "fechaEmision": {
+            "type": "string",
+            "format": "date"
+          },
+          "tipoComprobante": {
+            "type": "string"
+          },
+          "consecutivo": {
+            "type": "string"
+          },
+          "condicionVenta": {
+            "type": "string"
+          },
+          "facturaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clienteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "facturaReferenciaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moneda": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "signo": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "FilaVentasPorCondicion": {
+        "type": "object",
+        "properties": {
+          "condicionVenta": {
+            "type": "string"
+          },
+          "cantidadComprobantes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "total": {
+            "type": "number"
+          }
+        }
+      },
+      "ReporteFlujoCajaResponse": {
+        "type": "object",
+        "properties": {
+          "desde": {
+            "type": "string",
+            "format": "date"
+          },
+          "hasta": {
+            "type": "string",
+            "format": "date"
+          },
+          "ventas": {
+            "$ref": "#/components/schemas/SerieVentas"
+          },
+          "cobros": {
+            "$ref": "#/components/schemas/SerieCobros"
+          },
+          "cartera": {
+            "$ref": "#/components/schemas/CarteraPendiente"
+          },
+          "comparativo": {
+            "$ref": "#/components/schemas/ComparativoPeriodoAnterior"
+          },
+          "detalleVentas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilaDetalleVenta"
+            }
+          },
+          "detalleCobros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilaDetalleCobro"
+            }
+          }
+        }
+      },
+      "SerieCobros": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "cantidadCobros": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porMedioPago": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilaCobrosPorMedioPago"
+            }
+          }
+        }
+      },
+      "SerieVentas": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "number"
+          },
+          "cantidadComprobantes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porCondicionVenta": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FilaVentasPorCondicion"
+            }
+          }
+        }
+      },
       "FacturaResumenResponse": {
         "type": "object",
         "properties": {
@@ -3850,6 +4969,20 @@
           "nextCursor": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "HistorialCobrosResponse": {
+        "type": "object",
+        "properties": {
+          "estado": {
+            "$ref": "#/components/schemas/FacturaEstadoCobroResponse"
+          },
+          "cobros": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CobroFacturaResponse"
+            }
           }
         }
       },

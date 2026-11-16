@@ -1,7 +1,7 @@
-import { CheckCircle, XCircle, Clock, FileDashed } from '@phosphor-icons/react/dist/ssr';
+import { CheckCircle, XCircle, Clock, FileDashed, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { cn } from '@/lib/utils';
 
-type EstadoFactura = 'GENERADO' | 'FIRMADO' | 'ENVIADO' | 'ACEPTADO' | 'RECHAZADO';
+import type { EstadoFactura } from '@/lib/api/facturas';
 
 const CONFIG: Record<EstadoFactura, {
   label: string;
@@ -11,6 +11,7 @@ const CONFIG: Record<EstadoFactura, {
   ACEPTADO: { label: 'Aceptado', Icon: CheckCircle, clases: 'border-estado-aceptado text-estado-aceptado bg-estado-aceptado/10' },
   RECHAZADO: { label: 'Rechazado', Icon: XCircle, clases: 'border-estado-rechazado text-estado-rechazado bg-estado-rechazado/10' },
   ENVIADO:   { label: 'Enviado',   Icon: Clock,       clases: 'border-estado-pendiente text-estado-pendiente bg-estado-pendiente/10' },
+  ERROR:     { label: 'Error',     Icon: WarningCircle, clases: 'border-estado-errorComunicacion text-estado-errorComunicacion bg-estado-errorComunicacion/10' },
   FIRMADO:   { label: 'Firmado',   Icon: FileDashed,  clases: 'border-grafito text-grafito bg-grafito/10' },
   GENERADO:  { label: 'Generado',  Icon: FileDashed,  clases: 'border-grafito text-grafito bg-grafito/10' },
 };

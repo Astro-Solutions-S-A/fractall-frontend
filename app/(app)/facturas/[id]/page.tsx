@@ -34,10 +34,10 @@ export default async function FacturaDetallePage({ params }: PageProps) {
 
   const esError = factura.ultimoResultadoConsulta === 'ERROR_COMUNICACION';
   const esRechazado = factura.estado === 'RECHAZADO';
-  const mostrarBloqueError = esError || esRechazado;
+  const mostrarBloqueError = esError || esRechazado || factura.estado === 'ERROR';
 
-  const puedeReenviar =
-    factura.estado === 'ENVIADO' && factura.ultimoResultadoConsulta === 'ERROR_COMUNICACION';
+  // Visibility is decided by the backend (ADR-055/ADR-056); do not replicate the rule here.
+  const puedeReenviar = factura.reenviable === true;
 
   const puedeEmitirNotaCreditoODebito =
     factura.estado === 'ACEPTADO' && factura.tipoComprobante === '01';
@@ -103,7 +103,7 @@ export default async function FacturaDetallePage({ params }: PageProps) {
           {factura.mensajeRespuesta && (
             <p className="text-sm text-tinta ml-6">{factura.mensajeRespuesta}</p>
           )}
-          {esError && (
+          {puedeReenviar && !esRechazado && (
             <p className="text-xs text-grafito ml-6 mt-1">
               Use el botón &quot;Reenviar factura&quot; para intentar de nuevo.
             </p>

@@ -1,10 +1,12 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { obtenerFactura, reenviarFactura } from '@/lib/api/facturas';
+import { obtenerFactura, reenviarFactura, type EstadoFactura } from '@/lib/api/facturas';
 
 export async function accionReenviar(facturaId: string): Promise<{
   ok: boolean;
   error?: string;
+  estado?: EstadoFactura;
+  mensajeRespuesta?: string | null;
 }> {
   const resultado = await reenviarFactura(facturaId);
 
@@ -13,7 +15,11 @@ export async function accionReenviar(facturaId: string): Promise<{
   }
 
   revalidatePath(`/facturas/${facturaId}`);
-  return { ok: true };
+  return {
+    ok: true,
+    estado: resultado.factura?.estado,
+    mensajeRespuesta: resultado.factura?.mensajeRespuesta ?? null,
+  };
 }
 
 // Estado post-creación (GENERADO/ENVIADO) no es final: el envío a Hacienda puede

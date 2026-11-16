@@ -16,11 +16,17 @@ export function BotonReenvio({ facturaId }: { facturaId: string }) {
 
       if (!resultado.ok) {
         toast.error(resultado.error ?? 'No se puede reenviar la factura en este momento.');
-        router.refresh();
-        return;
+      } else if (resultado.estado === 'ERROR') {
+        toast.warning(
+          resultado.mensajeRespuesta ??
+            'Hacienda no devolvió una respuesta clasificable. Intente reenviar de nuevo más tarde.'
+        );
+      } else {
+        toast.success('Factura reenviada');
       }
 
-      toast.success('Factura reenviada');
+      // Re-render the server component with the state returned by the backend.
+      router.refresh();
     });
   }
 
