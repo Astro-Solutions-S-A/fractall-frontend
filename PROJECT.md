@@ -21,9 +21,17 @@ url_demo: "https://fractall.app"
 # equipo:
 #   - miembro: "tu-email@astro-solutions.net"
 #     rol: "Full Stack Developer"
-# imagenes:
-#   - src: "docs/images/portada.png"
-#     alt: "Vista principal de FRACTALL"
+imagenes:
+  - src: "docs/images/empresa-datos-fiscales.png"
+    alt: "FRACTALL — Configuración de datos fiscales de la empresa y consulta automática en Hacienda"
+  - src: "docs/images/configuracion-hacienda.png"
+    alt: "FRACTALL — Configuración de ambiente Sandbox/Producción, certificado .p12, credenciales ATV y consecutivos"
+  - src: "docs/images/facturas-listado.png"
+    alt: "FRACTALL — Panel de comprobantes electrónicos con filtros por estado, tipo de documento y fechas"
+  - src: "docs/images/nuevo-cliente.png"
+    alt: "FRACTALL — Alta de cliente con búsqueda en Hacienda y ubicación territorial de Costa Rica"
+  - src: "docs/images/nuevo-producto.png"
+    alt: "FRACTALL — Registro de producto con buscador de código CABYS y unidad de medida FE"
 ---
 
 ## Descripción
