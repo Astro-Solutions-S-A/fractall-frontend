@@ -11,6 +11,7 @@ const ESTADOS = [
   { value: 'ENVIADO', label: 'Enviado' },
   { value: 'ACEPTADO', label: 'Aceptado' },
   { value: 'RECHAZADO', label: 'Rechazado' },
+  { value: 'ERROR', label: 'Error' },
 ];
 
 // Códigos Hacienda (ver TIPO_COMPROBANTE_LABELS) — solo los que este backend emite.

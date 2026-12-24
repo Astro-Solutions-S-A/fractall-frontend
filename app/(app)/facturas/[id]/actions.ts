@@ -7,6 +7,8 @@ export async function accionReenviar(facturaId: string): Promise<{
   error?: string;
   estado?: EstadoFactura;
   mensajeRespuesta?: string | null;
+  ultimoResultadoConsulta?: string | null;
+  intentosEnvio?: number | null;
 }> {
   const resultado = await reenviarFactura(facturaId);
 
@@ -19,6 +21,8 @@ export async function accionReenviar(facturaId: string): Promise<{
     ok: true,
     estado: resultado.factura?.estado,
     mensajeRespuesta: resultado.factura?.mensajeRespuesta ?? null,
+    ultimoResultadoConsulta: resultado.factura?.ultimoResultadoConsulta ?? null,
+    intentosEnvio: resultado.factura?.intentosEnvio ?? null,
   };
 }
 

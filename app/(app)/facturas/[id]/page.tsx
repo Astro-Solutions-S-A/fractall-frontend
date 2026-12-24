@@ -11,7 +11,29 @@ import { Button } from '@/components/ui/button';
 import { BotonReenvio } from './boton-reenvio';
 import { PollEstadoFactura } from './poll-estado-factura';
 import { TIPO_COMPROBANTE_LABELS, TIPO_MEDIO_PAGO_LABELS } from '@/lib/catalogos-hacienda';
-import { CaretLeft, NotePencil, Receipt, Warning, XCircle } from '@phosphor-icons/react/dist/ssr';
+import { CaretLeft, Clock, NotePencil, Receipt, Warning, XCircle } from '@phosphor-icons/react/dist/ssr';
+import { describirEstadoHacienda, TEXTO_APOYO, type TonoEstado } from '@/lib/estado-hacienda';
+
+// Tonos -> paleta de estados fiscales ADR-031. El título va en tinta (contraste AA);
+// el color vive en borde, fondo suave e icono (icono + texto en todo estado).
+const ESTILO_TONO: Record<TonoEstado, { contenedor: string; icono: string; Icono: typeof Clock } | null> = {
+  ninguno: null,
+  info: {
+    contenedor: 'border-estado-pendiente/30 bg-estado-pendiente/5',
+    icono: 'text-estado-pendiente',
+    Icono: Clock,
+  },
+  advertencia: {
+    contenedor: 'border-estado-errorComunicacion/30 bg-estado-errorComunicacion/5',
+    icono: 'text-estado-errorComunicacion',
+    Icono: Warning,
+  },
+  error: {
+    contenedor: 'border-estado-rechazado/30 bg-estado-rechazado/5',
+    icono: 'text-estado-rechazado',
+    Icono: XCircle,
+  },
+};
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -25,9 +47,14 @@ export default async function FacturaDetallePage({ params }: PageProps) {
     notFound();
   }
 
-  const esError = factura.ultimoResultadoConsulta === 'ERROR_COMUNICACION';
-  const esRechazado = factura.estado === 'RECHAZADO';
-  const mostrarBloqueError = esError || esRechazado || factura.estado === 'ERROR';
+  const presentacion = describirEstadoHacienda(
+    factura.estado,
+    factura.ultimoResultadoConsulta,
+    factura.intentosEnvio,
+    factura.reenviable === true,
+  );
+  const textoApoyo = TEXTO_APOYO[presentacion.accion];
+  const estiloTono = ESTILO_TONO[presentacion.tono];
 
   // Visibility is decided by the backend (ADR-055/ADR-056); do not replicate the rule here.
   const puedeReenviar = factura.reenviable === true;
@@ -69,36 +96,32 @@ export default async function FacturaDetallePage({ params }: PageProps) {
         </div>
       </div>
 
-      {/* Bloque de error/rechazo */}
-      {mostrarBloqueError && (
-        <div
-          className={`rounded-md border p-4 space-y-1 ${
-            esRechazado
-              ? 'border-estado-rechazado/30 bg-estado-rechazado/5'
-              : 'border-estado-errorComunicacion/30 bg-estado-errorComunicacion/5'
-          }`}
-        >
+      {/* Bloque de estado ante Hacienda (ADR-066) */}
+      {estiloTono && presentacion.titulo && (
+        <div className={`rounded-md border p-4 space-y-1 ${estiloTono.contenedor}`}>
           <div className="flex items-center gap-2">
-            {esRechazado
-              ? <XCircle size={16} className="text-estado-rechazado shrink-0" weight="fill" />
-              : <Warning size={16} className="text-estado-errorComunicacion shrink-0" weight="fill" />}
-            <p className={`text-sm font-medium ${esRechazado ? 'text-estado-rechazado' : 'text-estado-errorComunicacion'}`}>
-              {esRechazado
-                ? 'Hacienda rechazó esta factura'
-                : 'Error de comunicación con Hacienda'}
-            </p>
+            <estiloTono.Icono size={16} className={`${estiloTono.icono} shrink-0`} weight="fill" />
+            <p className="text-sm font-medium text-tinta">{presentacion.titulo}</p>
           </div>
-          {factura.codigoRespuesta && (
+          {presentacion.detalle && factura.codigoRespuesta && (
             <p className="text-xs text-grafito ml-6">
               Código: <span className="font-mono">{factura.codigoRespuesta}</span>
             </p>
           )}
-          {factura.mensajeRespuesta && (
+          {presentacion.detalle && factura.mensajeRespuesta && (
             <p className="text-sm text-tinta ml-6">{factura.mensajeRespuesta}</p>
           )}
-          {puedeReenviar && !esRechazado && (
+          {textoApoyo && (presentacion.accion !== 'reenviar' || puedeReenviar) && (
             <p className="text-xs text-grafito ml-6 mt-1">
-              Use el botón &quot;Reenviar factura&quot; para intentar de nuevo.
+              {presentacion.accion === 'revisar_configuracion_y_reenviar' ? (
+                <ConPermiso codigo="empresa.gestionar_certificado" fallback={textoApoyo}>
+                  <Link href="/empresa" className="underline hover:text-tinta">
+                    {textoApoyo}
+                  </Link>
+                </ConPermiso>
+              ) : (
+                textoApoyo
+              )}
             </p>
           )}
         </div>
@@ -299,7 +322,7 @@ export default async function FacturaDetallePage({ params }: PageProps) {
 
         {puedeReenviar && (
           <ConPermiso codigo="factura.reenviar">
-            <BotonReenvio facturaId={id} />
+            <BotonReenvio facturaId={id} secundario={presentacion.accion === 'reenviar_secundario'} />
           </ConPermiso>
         )}
 

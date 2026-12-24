@@ -6,11 +6,13 @@ import { useSesion } from '@/components/providers/sesion-provider';
 export function ConPermiso({
   codigo,
   children,
+  fallback = null,
 }: {
   codigo: string;
   children: React.ReactNode;
+  fallback?: React.ReactNode;
 }) {
   const { perfil } = useSesion();
-  if (!perfil.permisos.includes(codigo)) return null;
+  if (!perfil.permisos.includes(codigo)) return <>{fallback}</>;
   return <>{children}</>;
 }
