@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/table';
 import { EstadoVacio } from '@/components/dominio/estado-vacio';
 import { obtenerCliente, listarExoneraciones } from '@/lib/api/clientes';
+import { formatearFechaCalendario } from '@/lib/fechas';
 import { CaretLeft } from '@phosphor-icons/react/dist/ssr';
 import { FormularioExoneracion } from './formulario-exoneracion';
 import { BotonDesactivar } from './boton-desactivar';
@@ -29,19 +30,6 @@ function labelTipoExoneracion(tipo: string): string {
   const found = TIPOS_EXONERACION.find((t) => t.value === tipo);
   if (!found) return tipo;
   return `${found.value} — ${found.label}${found.noAplica ? ' — (no aplica a FE)' : ''}`;
-}
-
-function formatFecha(iso?: string): string {
-  if (!iso) return 'Sin vencimiento';
-  try {
-    return new Date(iso).toLocaleDateString('es-CR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-    });
-  } catch {
-    return iso;
-  }
 }
 
 export default async function ExoneracionesPage({ params, searchParams }: PageProps) {
@@ -138,7 +126,7 @@ export default async function ExoneracionesPage({ params, searchParams }: PagePr
                   </TableCell>
                   <TableCell className="text-sm">{ex.numeroDocumento ?? '—'}</TableCell>
                   <TableCell className="text-sm">{ex.porcentajeExoneracion}%</TableCell>
-                  <TableCell className="text-sm">{formatFecha(ex.fechaVencimiento)}</TableCell>
+                  <TableCell className="text-sm">{(ex.fechaVencimiento ? formatearFechaCalendario(ex.fechaVencimiento) : 'Sin vencimiento')}</TableCell>
                   <TableCell>
                     {ex.activo ? (
                       <Badge variant="default">Activo</Badge>

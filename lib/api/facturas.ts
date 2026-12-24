@@ -19,7 +19,7 @@ export interface FacturaResumen {
   total: number;
   estado: EstadoFactura;
   ultimoResultadoConsulta: string | null;
-  fechaEmision: string;
+  fechaEmision: string; // yyyy-MM-dd, fecha calendario de CR (formatearFechaCalendario)
 }
 
 export interface PaginaFacturas {
@@ -84,7 +84,7 @@ export interface FacturaDetalle {
   consecutivo: string;
   claveNumerica: string;
   estado: EstadoFactura;
-  fechaEmision: string;
+  fechaEmision: string; // instante ISO-8601 con Z (formatearInstante)
   condicionVentaOtros: string | null;
   codigoActividadReceptor: string | null;
   totalIvaDevuelto: number | null;
@@ -93,7 +93,7 @@ export interface FacturaDetalle {
   mediosPago: MedioPago[];
   codigoRespuesta: string | null;
   mensajeRespuesta: string | null;
-  fechaRespuesta: string | null;
+  fechaRespuesta: string | null; // instante con Z (formatearInstante)
   ultimoResultadoConsulta: string | null;
   intentosEnvio: number | null;
   facturaReferenciaId: string | null;

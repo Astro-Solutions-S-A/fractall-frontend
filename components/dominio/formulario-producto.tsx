@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { BuscadorCabys } from '@/components/dominio/buscador-cabys';
 import { SelectorUnidadMedida } from '@/components/dominio/selector-unidad-medida';
 import type { ErrorProducto, UnidadMedida } from '@/lib/api/productos';
+import { formatearInstanteSinZona } from '@/lib/fechas';
 
 // ---------------------------------------------------------------------------
 // Zod schema
@@ -168,11 +169,7 @@ export function FormularioProducto({
               {cabysValidadoEn && (
                 <FormDescription>
                   Validado el{' '}
-                  {new Date(cabysValidadoEn).toLocaleDateString('es-CR', {
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric',
-                  })}
+                  {formatearInstanteSinZona(cabysValidadoEn)}
                 </FormDescription>
               )}
               <FormMessage />

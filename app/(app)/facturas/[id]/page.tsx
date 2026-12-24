@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { obtenerFactura } from '@/lib/api/facturas';
+import { formatearInstante } from '@/lib/fechas';
 import { SelloEstado } from '@/components/dominio/sello-estado';
 import { MontoDisplay } from '@/components/dominio/monto-display';
 import { BotonDescarga } from '@/components/dominio/boton-descarga';
@@ -14,14 +15,6 @@ import { CaretLeft, NotePencil, Receipt, Warning, XCircle } from '@phosphor-icon
 
 interface PageProps {
   params: Promise<{ id: string }>;
-}
-
-function formatearFecha(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('es-CR', {
-    day: '2-digit', month: '2-digit', year: 'numeric',
-    hour: '2-digit', minute: '2-digit',
-  });
 }
 
 export default async function FacturaDetallePage({ params }: PageProps) {
@@ -130,12 +123,12 @@ export default async function FacturaDetallePage({ params }: PageProps) {
             </div>
             <div className="flex justify-between">
               <dt className="text-grafito">Emitida</dt>
-              <dd className="text-tinta">{formatearFecha(factura.fechaEmision)}</dd>
+              <dd className="text-tinta">{formatearInstante(factura.fechaEmision)}</dd>
             </div>
             {factura.fechaRespuesta && (
               <div className="flex justify-between">
                 <dt className="text-grafito">Respondida</dt>
-                <dd className="text-tinta">{formatearFecha(factura.fechaRespuesta)}</dd>
+                <dd className="text-tinta">{formatearInstante(factura.fechaRespuesta)}</dd>
               </div>
             )}
             {factura.intentosEnvio != null && (

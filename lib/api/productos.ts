@@ -10,7 +10,7 @@ export interface ProductoResponse {
   descripcion: string;
   codigoCabys: string;
   descripcionCabys: string;
-  cabysValidadoEn: string;
+  cabysValidadoEn: string; // LocalDateTime sin zona = instante UTC (formatearInstanteSinZona)
   codigoUnidadFe: string;
   precioVenta: number;
   gravado: boolean;

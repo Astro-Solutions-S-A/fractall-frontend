@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { listarFacturas, type FacturaResumen } from '@/lib/api/facturas';
+import { formatearFechaCalendario } from '@/lib/fechas';
 import { TablaConPaginacion, type Columna } from '@/components/dominio/tabla-con-paginacion';
 import { SelloEstado } from '@/components/dominio/sello-estado';
 import { MontoDisplay } from '@/components/dominio/monto-display';
@@ -41,15 +42,8 @@ const COLUMNAS: Columna<FacturaResumen>[] = [
   {
     key: 'fechaEmision',
     encabezado: 'Fecha',
-    // El backend manda una fecha pura (LocalDate, "YYYY-MM-DD"), sin hora. Pasarla por
-    // `new Date(...)` la interpreta como medianoche UTC y, al formatear sin `timeZone`
-    // explícito, retrocede un día en cualquier zona detrás de UTC (Costa Rica, UTC-6) —
-    // reformatear el string directamente evita ese salto de día.
-    render: (f) => {
-      if (!f.fechaEmision) return '—';
-      const [anio, mes, dia] = f.fechaEmision.split('-');
-      return `${dia}/${mes}/${anio}`;
-    },
+    // Fecha calendario de CR (LocalDate "yyyy-MM-dd"), sin conversión de zona (ADR-065).
+    render: (f) => formatearFechaCalendario(f.fechaEmision),
   },
   {
     key: 'acciones',
@@ -76,11 +70,7 @@ function tarjetaFactura(f: FacturaResumen) {
         <p className="text-sm text-grafito">
           <MontoDisplay monto={f.total} moneda={f.moneda} />
           {' · '}
-          {new Date(f.fechaEmision).toLocaleDateString('es-CR', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-          })}
+          {formatearFechaCalendario(f.fechaEmision)}
         </p>
       </div>
       <div className="flex flex-col items-end gap-2 shrink-0">
