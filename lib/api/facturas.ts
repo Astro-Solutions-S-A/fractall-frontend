@@ -1,4 +1,5 @@
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { forbiddenSiSinPermiso, mensajeDeError } from '@/lib/api/permiso';
 
 export type EstadoFactura =
   | 'GENERADO'
@@ -106,8 +107,13 @@ function normalizarFactura(data: FacturaDetalle): FacturaDetalle {
   return { ...data, reenviable: data.reenviable === true };
 }
 
-export async function obtenerFactura(id: string): Promise<FacturaDetalle | null> {
+export async function obtenerFactura(
+  id: string,
+  // false en Server Actions (polling): forbidden() solo es válido al renderizar páginas.
+  forbiddenEn403 = true
+): Promise<FacturaDetalle | null> {
   const res = await fetchAutenticado(`/facturas/${id}`);
+  if (forbiddenEn403) forbiddenSiSinPermiso(res);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Error al obtener factura: ${res.status}`);
   return normalizarFactura(await res.json());
@@ -122,6 +128,10 @@ export async function reenviarFactura(id: string): Promise<{
   if (res.status === 409) {
     const body = await res.json().catch(() => ({ mensaje: 'No se puede reenviar en el estado actual.' }));
     return { ok: false, error: body.mensaje };
+  }
+  if (res.status === 403) {
+    const body = await res.json().catch(() => ({}));
+    return { ok: false, error: mensajeDeError(403, body.mensaje) };
   }
   if (!res.ok) {
     const body = await res.json().catch(() => ({ mensaje: 'Error al reenviar la factura.' }));
@@ -144,6 +154,7 @@ export async function listarFacturas(filtros: FiltrosFactura): Promise<PaginaFac
   const query = params.toString();
   const res = await fetchAutenticado(`/facturas${query ? `?${query}` : ''}`);
 
+  forbiddenSiSinPermiso(res);
   if (!res.ok) {
     return { items: [], nextCursor: null };
   }

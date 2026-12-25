@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { CaretLeft, Warning } from '@phosphor-icons/react/dist/ssr';
 
+import { exigirPermiso } from '@/lib/api/permiso';
 import { obtenerFactura } from '@/lib/api/facturas';
 import { construirEstadoInicial, type LineaNcSeleccionable } from './reducer';
 import { NotaCreditoWizardShell } from './_components/wizard-shell';
@@ -11,6 +12,7 @@ interface PageProps {
 }
 
 export default async function NuevaNotaCreditoPage({ params }: PageProps) {
+  await exigirPermiso('factura.anular');
   const { id } = await params;
   const factura = await obtenerFactura(id);
 

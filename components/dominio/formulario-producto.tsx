@@ -19,6 +19,7 @@ import { Switch } from '@/components/ui/switch';
 import { BuscadorCabys } from '@/components/dominio/buscador-cabys';
 import { SelectorUnidadMedida } from '@/components/dominio/selector-unidad-medida';
 import type { ErrorProducto, UnidadMedida } from '@/lib/api/productos';
+import { useSesion } from '@/components/providers/sesion-provider';
 import { formatearInstanteSinZona } from '@/lib/fechas';
 
 // ---------------------------------------------------------------------------
@@ -90,6 +91,13 @@ export function FormularioProducto({
   });
 
   const isPending = form.formState.isSubmitting || isLoading;
+
+  // Backend: PATCH con activo=false exige producto.desactivar además de producto.editar.
+  // Sin ese permiso, en edición no se permite apagar el switch (reactivar sí, con producto.editar).
+  // En creación no aplica: POST /catalogo/productos solo exige producto.crear.
+  const { perfil } = useSesion();
+  const sinPermisoDesactivar =
+    modo === 'editar' && !perfil.permisos.includes('producto.desactivar');
 
   async function handleSubmit(values: ProductoFormValues) {
     const result = await onSubmit(values);
@@ -237,12 +245,17 @@ export function FormularioProducto({
                 <FormLabel className="text-base">Activo</FormLabel>
                 <FormDescription>
                   Los productos inactivos no aparecen en las facturas.
+                  {sinPermisoDesactivar && ' Su rol no permite desactivar productos.'}
                 </FormDescription>
               </div>
               <FormControl>
                 <Switch
                   checked={field.value}
-                  onCheckedChange={field.onChange}
+                  onCheckedChange={(v) => {
+                    if (sinPermisoDesactivar && !v) return;
+                    field.onChange(v);
+                  }}
+                  disabled={sinPermisoDesactivar && field.value}
                 />
               </FormControl>
             </FormItem>

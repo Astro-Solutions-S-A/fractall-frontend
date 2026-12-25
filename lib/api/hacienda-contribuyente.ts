@@ -1,3 +1,5 @@
+import { ErrorSinPermiso, esSinPermiso } from '@/lib/api/sin-permiso';
+
 // ---------------------------------------------------------------------------
 // Fetcher — BFF pattern; browser calls Route Handler, never the backend directly
 // ---------------------------------------------------------------------------
@@ -37,6 +39,7 @@ export async function consultarContribuyenteHacienda(
     signal: combinedSignal,
   });
 
+  if (esSinPermiso(res)) throw new ErrorSinPermiso();
   if (!res.ok) {
     throw new Error(`Error al consultar Hacienda: ${res.status}`);
   }

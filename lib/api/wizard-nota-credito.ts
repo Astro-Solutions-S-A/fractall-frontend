@@ -5,6 +5,7 @@
 // ---------------------------------------------------------------------------
 
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { mensajeDeError } from '@/lib/api/permiso';
 
 // ---------------------------------------------------------------------------
 // Request shape (matches backend CrearNotaCreditoRequest contract)
@@ -50,12 +51,12 @@ export async function crearNotaCreditoBff(
       return { ok: true, facturaId: body.id as string };
     }
 
-    if (res.status === 400 || res.status === 404 || res.status === 409) {
-      const body = await res.json().catch(() => ({ mensaje: 'Error inesperado' }));
+    if (res.status === 403 || res.status === 400 || res.status === 404 || res.status === 409) {
+      const body = await res.json().catch(() => ({}));
       return {
         ok: false,
         status: res.status,
-        mensaje: (body.mensaje as string) ?? 'Error inesperado',
+        mensaje: mensajeDeError(res.status, body.mensaje as string | undefined),
       };
     }
 

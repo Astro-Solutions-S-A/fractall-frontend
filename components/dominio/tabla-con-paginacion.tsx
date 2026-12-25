@@ -22,7 +22,11 @@ interface TablaConPaginacionProps<T> {
   cursores: string[];
   nextCursor: string | null;
   filtrosActivos?: Record<string, string>;
-  estadoVacio: { mensaje: string; accion?: { texto: string; href: string } };
+  estadoVacio: {
+    mensaje: string;
+    accion?: { texto: string; href: string };
+    permisoAccion?: string;
+  };
 }
 
 function construirUrl(cursores: string[], filtros: Record<string, string> = {}): string {

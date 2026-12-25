@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { respuestaErrorBff } from '@/lib/api/permiso';
 
 const TIMEOUT_HACIENDA_MS = 15_000;
 
@@ -41,7 +42,7 @@ export async function GET(req: NextRequest) {
   }
 
   if (!res.ok) {
-    return new NextResponse(null, { status: res.status });
+    return respuestaErrorBff(res);
   }
 
   const body: unknown = await res.json();

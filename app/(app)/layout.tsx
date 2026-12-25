@@ -3,6 +3,7 @@ import { obtenerTokenSesion } from '@/lib/sesion';
 import { refrescarSesion } from '@/lib/api/fetch';
 import { obtenerPerfil, obtenerMisEmpresas } from '@/lib/api/perfil';
 import { SesionProvider } from '@/components/providers/sesion-provider';
+import { RefrescarPerfil } from '@/components/providers/refrescar-perfil';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Topbar } from '@/components/layout/topbar';
 import { Providers } from '@/app/providers';
@@ -33,6 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <Providers>
       <SesionProvider perfil={perfil} empresas={empresas}>
+        <RefrescarPerfil />
         <div className="min-h-screen bg-papel flex">
           <Sidebar />
           <div className="flex-1 flex flex-col min-w-0">

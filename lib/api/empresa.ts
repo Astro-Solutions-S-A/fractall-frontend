@@ -1,4 +1,5 @@
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { forbiddenSiSinPermiso, mensajeDeError } from '@/lib/api/permiso';
 
 export interface EstadoPorAmbiente {
   sandbox: boolean;
@@ -79,6 +80,7 @@ export interface FijarConsecutivoInput {
 
 export async function obtenerEmpresa(): Promise<EmpresaResponse | null> {
   const res = await fetchAutenticado('/empresa');
+  forbiddenSiSinPermiso(res);
   if (!res.ok) return null;
   return res.json();
 }
@@ -97,10 +99,10 @@ export async function actualizarDatosFiscales(
     return { ok: true, data };
   }
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -115,10 +117,10 @@ export async function cargarCertificado(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -133,10 +135,10 @@ export async function configurarCredenciales(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -151,15 +153,16 @@ export async function cambiarAmbiente(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
 export async function obtenerConsecutivos(): Promise<ConsecutivosResponse | null> {
   const res = await fetchAutenticado('/empresa/consecutivos');
+  forbiddenSiSinPermiso(res);
   if (!res.ok) return null;
   return res.json();
 }
@@ -178,9 +181,9 @@ export async function fijarConsecutivo(
     return { ok: true, data };
   }
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }

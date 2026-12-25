@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { CaretLeft, Warning } from '@phosphor-icons/react/dist/ssr';
 
+import { exigirPermiso } from '@/lib/api/permiso';
 import { obtenerFactura } from '@/lib/api/facturas';
 import { listarExoneraciones } from '@/lib/api/clientes';
 import { construirEstadoInicial, type ExoneracionVigenteItem } from './reducer';
@@ -12,6 +13,7 @@ interface PageProps {
 }
 
 export default async function NuevaNotaDebitoPage({ params }: PageProps) {
+  await exigirPermiso('factura.crear');
   const { id } = await params;
   const factura = await obtenerFactura(id);
 

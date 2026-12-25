@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ConPermiso } from '@/components/con-permiso';
 import { Button } from '@/components/ui/button';
 import { listarFacturas, type FacturaResumen } from '@/lib/api/facturas';
 import { formatearFechaCalendario } from '@/lib/fechas';
@@ -113,20 +114,22 @@ export default async function FacturasPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-semibold text-tinta">Facturas</h1>
-        <div className="flex items-center gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href="/facturas/tiquetes/nueva">
-              <Receipt size={16} className="mr-1.5" />
-              Nuevo tiquete
-            </Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/facturas/nueva">
-              <Plus size={16} className="mr-1.5" />
-              Nueva factura
-            </Link>
-          </Button>
-        </div>
+        <ConPermiso codigo="factura.crear">
+          <div className="flex items-center gap-2">
+            <Button asChild size="sm" variant="outline">
+              <Link href="/facturas/tiquetes/nueva">
+                <Receipt size={16} className="mr-1.5" />
+                Nuevo tiquete
+              </Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/facturas/nueva">
+                <Plus size={16} className="mr-1.5" />
+                Nueva factura
+              </Link>
+            </Button>
+          </div>
+        </ConPermiso>
       </div>
 
       <FiltrosFactura estado={estado} tipoComprobante={tipoComprobante} desde={desde} hasta={hasta} />
@@ -141,6 +144,7 @@ export default async function FacturasPage({ searchParams }: PageProps) {
         estadoVacio={{
           mensaje: 'Aún no tiene facturas emitidas',
           accion: { texto: 'Emitir la primera', href: '/facturas/nueva' },
+          permisoAccion: 'factura.crear',
         }}
       />
     </div>

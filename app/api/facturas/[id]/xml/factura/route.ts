@@ -1,5 +1,6 @@
 import { type NextRequest } from 'next/server';
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { respuestaErrorBff } from '@/lib/api/permiso';
 
 export async function GET(
   _req: NextRequest,
@@ -10,6 +11,7 @@ export async function GET(
   const res = await fetchAutenticado(`/facturas/${id}/xml/factura`);
 
   if (!res.ok) {
+    if (res.status === 403) return respuestaErrorBff(res);
     return new Response(null, { status: res.status });
   }
 

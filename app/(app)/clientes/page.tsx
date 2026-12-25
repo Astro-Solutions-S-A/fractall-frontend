@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ConPermiso } from '@/components/con-permiso';
 import { Button } from '@/components/ui/button';
 import { listarClientes, type ClienteResponse } from '@/lib/api/clientes';
 import { TablaConPaginacion, type Columna } from '@/components/dominio/tabla-con-paginacion';
@@ -90,12 +91,14 @@ export default async function ClientesPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-semibold text-tinta">Clientes</h1>
-        <Button asChild size="sm">
-          <Link href="/clientes/nuevo">
-            <Plus size={16} className="mr-1.5" />
-            Nuevo cliente
-          </Link>
-        </Button>
+        <ConPermiso codigo="cliente.crear">
+          <Button asChild size="sm">
+            <Link href="/clientes/nuevo">
+              <Plus size={16} className="mr-1.5" />
+              Nuevo cliente
+            </Link>
+          </Button>
+        </ConPermiso>
       </div>
 
       <FiltrosCliente q={q} />
@@ -110,6 +113,7 @@ export default async function ClientesPage({ searchParams }: PageProps) {
         estadoVacio={{
           mensaje: 'Aún no tiene clientes registrados',
           accion: { texto: 'Agregar el primero', href: '/clientes/nuevo' },
+          permisoAccion: 'cliente.crear',
         }}
       />
     </div>

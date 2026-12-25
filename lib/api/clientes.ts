@@ -1,4 +1,5 @@
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { forbiddenSiSinPermiso, mensajeDeError } from '@/lib/api/permiso';
 
 // ---------------------------------------------------------------------------
 // Response types (mirror backend field names verbatim)
@@ -102,6 +103,7 @@ export async function listarClientes(
     `/catalogo/clientes${query ? `?${query}` : ''}`
   );
 
+  forbiddenSiSinPermiso(res);
   if (!res.ok) {
     return { items: [], nextCursor: null };
   }
@@ -113,6 +115,7 @@ export async function obtenerCliente(
   id: string
 ): Promise<ClienteResponse | null> {
   const res = await fetchAutenticado(`/catalogo/clientes/${id}`);
+  forbiddenSiSinPermiso(res);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Error al obtener cliente: ${res.status}`);
   return res.json();
@@ -132,10 +135,10 @@ export async function crearCliente(
     return { ok: true, data };
   }
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -151,16 +154,19 @@ export async function actualizarCliente(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
 export async function listarExoneraciones(
   clienteId: string,
-  soloVigentes = false
+  soloVigentes = false,
+  // true en la página de exoneraciones: un 403 muestra el estado "sin permiso".
+  // false (nota de débito): un 403 degrada a lista vacía.
+  exigirPermisoLectura = false
 ): Promise<ClienteExoneracionResponse[]> {
   const params = new URLSearchParams();
   if (soloVigentes) params.set('soloVigentes', 'true');
@@ -170,6 +176,7 @@ export async function listarExoneraciones(
     `/catalogo/clientes/${clienteId}/exoneraciones${query ? `?${query}` : ''}`
   );
 
+  if (exigirPermisoLectura) forbiddenSiSinPermiso(res);
   if (!res.ok) return [];
   return res.json();
 }
@@ -189,10 +196,10 @@ export async function crearExoneracion(
     return { ok: true, data };
   }
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -206,9 +213,9 @@ export async function desactivarExoneracion(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }

@@ -1,4 +1,5 @@
 import type { CabysResultado, CabysRespuesta } from '@/lib/api/productos';
+import { ErrorSinPermiso, esSinPermiso } from '@/lib/api/sin-permiso';
 
 // ---------------------------------------------------------------------------
 // Fetcher — BFF pattern; browser calls Route Handler, never the backend directly
@@ -21,6 +22,7 @@ export async function buscarCabys(q: string, signal?: AbortSignal): Promise<Caby
     signal: combinedSignal,
   });
 
+  if (esSinPermiso(res)) throw new ErrorSinPermiso();
   if (!res.ok) {
     throw new Error(`Error en búsqueda CABYS: ${res.status}`);
   }

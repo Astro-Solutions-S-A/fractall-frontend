@@ -59,7 +59,7 @@ export function BuscadorRemoto<T>({
   // Sin query todavía: al abrir, mostramos igual una lista rápida (el backend
   // devuelve los primeros resultados del tenant) — el usuario no siempre
   // recuerda el nombre exacto del cliente/producto que busca.
-  const { data, isFetching, isError } = useQuery<T[], Error>({
+  const { data, isFetching, isError, error } = useQuery<T[], Error>({
     queryKey: [queryKey, debouncedQuery],
     queryFn: ({ signal }) => buscar(debouncedQuery, signal),
     enabled: open,
@@ -132,7 +132,11 @@ export function BuscadorRemoto<T>({
 
             {/* Error state — DISTINCT from "sin resultados" */}
             {!isFetching && isError && (
-              <CommandEmpty>Error al buscar. Intentá de nuevo.</CommandEmpty>
+              <CommandEmpty>
+                {error?.name === 'ErrorSinPermiso'
+                  ? error.message
+                  : 'Error al buscar. Intentá de nuevo.'}
+              </CommandEmpty>
             )}
 
             {/* Sin resultados — DISTINCT from error */}

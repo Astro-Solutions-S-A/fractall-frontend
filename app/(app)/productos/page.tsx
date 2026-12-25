@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ConPermiso } from '@/components/con-permiso';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { listarProductos, type ProductoResponse } from '@/lib/api/productos';
@@ -103,12 +104,14 @@ export default async function ProductosPage({ searchParams }: PageProps) {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-2xl font-semibold text-tinta">Productos</h1>
-        <Button asChild size="sm">
-          <Link href="/productos/nuevo">
-            <Plus size={16} className="mr-1.5" />
-            Nuevo producto
-          </Link>
-        </Button>
+        <ConPermiso codigo="producto.crear">
+          <Button asChild size="sm">
+            <Link href="/productos/nuevo">
+              <Plus size={16} className="mr-1.5" />
+              Nuevo producto
+            </Link>
+          </Button>
+        </ConPermiso>
       </div>
 
       <FiltrosProducto activo={activoParam} />
@@ -123,6 +126,7 @@ export default async function ProductosPage({ searchParams }: PageProps) {
         estadoVacio={{
           mensaje: 'Aún no tiene productos registrados',
           accion: { texto: 'Agregar el primero', href: '/productos/nuevo' },
+          permisoAccion: 'producto.crear',
         }}
       />
     </div>

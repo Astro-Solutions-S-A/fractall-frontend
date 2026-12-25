@@ -9,6 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { ConPermiso } from '@/components/con-permiso';
 import { EstadoVacio } from '@/components/dominio/estado-vacio';
 import { obtenerCliente, listarExoneraciones } from '@/lib/api/clientes';
 import { formatearFechaCalendario } from '@/lib/fechas';
@@ -40,7 +41,7 @@ export default async function ExoneracionesPage({ params, searchParams }: PagePr
 
   const [cliente, exoneraciones] = await Promise.all([
     obtenerCliente(id),
-    listarExoneraciones(id, soloVigentes),
+    listarExoneraciones(id, soloVigentes, true),
   ]);
 
   if (!cliente) {
@@ -143,7 +144,9 @@ export default async function ExoneracionesPage({ params, searchParams }: PagePr
                   </TableCell>
                   <TableCell>
                     {ex.activo && (
-                      <BotonDesactivar exoneracionId={ex.id} clienteId={id} />
+                      <ConPermiso codigo="cliente.editar">
+                        <BotonDesactivar exoneracionId={ex.id} clienteId={id} />
+                      </ConPermiso>
                     )}
                   </TableCell>
                 </TableRow>
@@ -154,10 +157,12 @@ export default async function ExoneracionesPage({ params, searchParams }: PagePr
       )}
 
       {/* New exoneración form */}
-      <div className="border-t border-arena pt-6 space-y-4">
-        <h2 className="font-display text-lg font-semibold text-tinta">Nueva exoneración</h2>
-        <FormularioExoneracion clienteId={id} />
-      </div>
+      <ConPermiso codigo="cliente.editar">
+        <div className="border-t border-arena pt-6 space-y-4">
+          <h2 className="font-display text-lg font-semibold text-tinta">Nueva exoneración</h2>
+          <FormularioExoneracion clienteId={id} />
+        </div>
+      </ConPermiso>
     </div>
   );
 }

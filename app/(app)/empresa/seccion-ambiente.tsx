@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { ConPermiso } from '@/components/con-permiso';
 import { accionCambiarAmbiente } from './actions';
 import { FormularioConfiguracionHacienda } from './formulario-configuracion-hacienda';
 import { FormularioConsecutivos } from './formulario-consecutivos';
@@ -79,15 +80,17 @@ export function SeccionAmbiente({
                 ● Es el ambiente activo — acá se emiten las facturas
               </span>
             ) : (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleActivarAmbiente}
-                disabled={isPendingActivar}
-              >
-                {isPendingActivar ? 'Activando...' : 'Activar este ambiente'}
-              </Button>
+              <ConPermiso codigo="empresa.gestionar_ambiente_hacienda">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleActivarAmbiente}
+                  disabled={isPendingActivar}
+                >
+                  {isPendingActivar ? 'Activando...' : 'Activar este ambiente'}
+                </Button>
+              </ConPermiso>
             )}
           </div>
           <p className="text-xs text-grafito">
@@ -96,11 +99,20 @@ export function SeccionAmbiente({
           </p>
         </div>
 
-        <FormularioConfiguracionHacienda
-          ambiente={ambiente}
-          certificadoPorAmbiente={certificadoPorAmbiente}
-          credencialesPorAmbiente={credencialesPorAmbiente}
-        />
+        <ConPermiso
+          codigo="empresa.gestionar_certificado"
+          fallback={
+            <p className="border-t border-arena pt-6 text-sm text-grafito">
+              Su rol no permite gestionar el certificado digital ni las credenciales de Hacienda.
+            </p>
+          }
+        >
+          <FormularioConfiguracionHacienda
+            ambiente={ambiente}
+            certificadoPorAmbiente={certificadoPorAmbiente}
+            credencialesPorAmbiente={credencialesPorAmbiente}
+          />
+        </ConPermiso>
       </section>
 
       {consecutivos && (
@@ -116,7 +128,16 @@ export function SeccionAmbiente({
                 con Hacienda.
               </p>
             </div>
-            <FormularioConsecutivos consecutivos={consecutivos} ambiente={ambiente} />
+            <ConPermiso
+              codigo="empresa.gestionar_consecutivos"
+              fallback={
+                <p className="text-sm text-grafito">
+                  Su rol no permite modificar los consecutivos.
+                </p>
+              }
+            >
+              <FormularioConsecutivos consecutivos={consecutivos} ambiente={ambiente} />
+            </ConPermiso>
           </section>
         </>
       )}

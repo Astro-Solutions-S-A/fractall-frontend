@@ -1,5 +1,6 @@
 import { obtenerEmpresa, obtenerConsecutivos } from '@/lib/api/empresa';
 import type { AmbienteHacienda } from '@/lib/api/empresa';
+import { ConPermiso } from '@/components/con-permiso';
 import { BadgeEstadoEmpresa } from './badge-estado-empresa';
 import { FormularioDatosFiscales } from './formulario-datos-fiscales';
 import { SeccionAmbiente } from './seccion-ambiente';
@@ -30,7 +31,26 @@ export default async function EmpresaPage() {
 
       <section className="space-y-4">
         <h2 className="font-display text-lg font-semibold text-tinta">Datos fiscales</h2>
-        <FormularioDatosFiscales empresa={empresa} />
+        <ConPermiso
+          codigo="empresa.editar_configuracion"
+          fallback={
+            <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+              <dt className="text-grafito">Razón social</dt>
+              <dd className="text-tinta">{empresa.razonSocial ?? '—'}</dd>
+              <dt className="text-grafito">Identificación</dt>
+              <dd className="text-tinta">{empresa.numeroIdentificacion ?? '—'}</dd>
+              <dt className="text-grafito">Teléfono</dt>
+              <dd className="text-tinta">{empresa.telefono ?? '—'}</dd>
+              <dt className="text-grafito">Email</dt>
+              <dd className="text-tinta">{empresa.email ?? '—'}</dd>
+              <dd className="col-span-2 text-xs text-grafito pt-2">
+                Solo lectura: su rol no permite editar los datos de la empresa.
+              </dd>
+            </dl>
+          }
+        >
+          <FormularioDatosFiscales empresa={empresa} />
+        </ConPermiso>
       </section>
 
       {!esEstadoAdministrativo && (

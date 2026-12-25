@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import { ErrorSinPermiso, esSinPermiso } from '@/lib/api/sin-permiso';
 
 import type { ProductoResponse } from '@/lib/api/productos';
 import { BuscadorRemoto } from '@/components/dominio/buscador-remoto';
@@ -13,6 +14,7 @@ async function buscarProducto(q: string): Promise<ProductoResponse[]> {
   const params = new URLSearchParams({ q, limit: '10' });
   const res = await fetch(`/api/catalogo/productos?${params.toString()}`);
 
+  if (esSinPermiso(res)) throw new ErrorSinPermiso();
   if (!res.ok) {
     throw new Error(`Error en búsqueda de productos: ${res.status}`);
   }

@@ -1,4 +1,5 @@
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { forbiddenSiSinPermiso, mensajeDeError } from '@/lib/api/permiso';
 
 // ---------------------------------------------------------------------------
 // Response types (mirror backend field names verbatim)
@@ -97,6 +98,7 @@ export async function listarProductos(
     `/catalogo/productos${query ? `?${query}` : ''}`
   );
 
+  forbiddenSiSinPermiso(res);
   if (!res.ok) {
     return { items: [], nextCursor: null };
   }
@@ -108,6 +110,7 @@ export async function obtenerProducto(
   id: string
 ): Promise<ProductoResponse | null> {
   const res = await fetchAutenticado(`/catalogo/productos/${id}`);
+  forbiddenSiSinPermiso(res);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Error al obtener producto: ${res.status}`);
   return res.json();
@@ -127,10 +130,10 @@ export async function crearProducto(
     return { ok: true, data };
   }
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -146,10 +149,10 @@ export async function actualizarProducto(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }
 
@@ -171,9 +174,9 @@ export async function alternarActivo(
 
   if (res.ok) return { ok: true, data: undefined };
 
-  const body = await res.json().catch(() => ({ mensaje: 'Error inesperado.' }));
+  const body = await res.json().catch(() => ({}));
   return {
     ok: false,
-    error: { campo: body.campo, mensaje: body.mensaje ?? 'Error inesperado.' },
+    error: { campo: body.campo, mensaje: mensajeDeError(res.status, body.mensaje) },
   };
 }

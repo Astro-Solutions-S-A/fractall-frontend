@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { obtenerProducto, listarUnidadesMedida } from '@/lib/api/productos';
 import { CaretLeft } from '@phosphor-icons/react/dist/ssr';
+import { ConPermiso } from '@/components/con-permiso';
 import { FormularioEditar } from './formulario-editar';
 import { BotonAlternarActivo } from './boton-alternar-activo';
 import type { ProductoFormValues } from '@/components/dominio/formulario-producto';
@@ -56,16 +57,34 @@ export default async function ProductoDetallePage({ params }: PageProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 pt-2 border-t border-arena">
-        <BotonAlternarActivo productoId={id} activoActual={producto.activo} />
-      </div>
+      {/* Desactivar exige producto.desactivar; reactivar (activo=true) solo producto.editar */}
+      <ConPermiso codigo={producto.activo ? 'producto.desactivar' : 'producto.editar'}>
+        <div className="flex items-center gap-3 pt-2 border-t border-arena">
+          <BotonAlternarActivo productoId={id} activoActual={producto.activo} />
+        </div>
+      </ConPermiso>
 
-      <FormularioEditar
-        productoId={id}
-        defaultValues={defaultValues}
-        cabysValidadoEn={producto.cabysValidadoEn}
-        unidadesMedida={unidadesMedida}
-      />
+      <ConPermiso
+        codigo="producto.editar"
+        fallback={
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="text-grafito">Código</dt>
+            <dd className="text-tinta">{producto.codigo}</dd>
+            <dt className="text-grafito">CABYS</dt>
+            <dd className="text-tinta">{producto.codigoCabys}</dd>
+            <dd className="col-span-2 text-xs text-grafito pt-2">
+              Solo lectura: su rol no permite editar productos.
+            </dd>
+          </dl>
+        }
+      >
+        <FormularioEditar
+          productoId={id}
+          defaultValues={defaultValues}
+          cabysValidadoEn={producto.cabysValidadoEn}
+          unidadesMedida={unidadesMedida}
+        />
+      </ConPermiso>
     </div>
   );
 }

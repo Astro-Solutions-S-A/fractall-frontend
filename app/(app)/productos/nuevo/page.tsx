@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { CaretLeft } from '@phosphor-icons/react/dist/ssr';
 import { listarUnidadesMedida } from '@/lib/api/productos';
+import { exigirPermiso } from '@/lib/api/permiso';
 import { FormularioNuevo } from './formulario-nuevo';
 
 export default async function NuevoProductoPage() {
+  await exigirPermiso('producto.crear');
   const unidadesMedida = await listarUnidadesMedida();
 
   return (

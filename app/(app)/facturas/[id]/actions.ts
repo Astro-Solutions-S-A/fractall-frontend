@@ -30,6 +30,6 @@ export async function accionReenviar(facturaId: string): Promise<{
 // resolverse fuera de la respuesta síncrona del POST — ver ComprobanteHaciendaPollingScheduledJob
 // en el backend. Este action solo consulta el estado actual para el polling del cliente.
 export async function accionConsultarEstado(facturaId: string): Promise<string | null> {
-  const factura = await obtenerFactura(facturaId);
+  const factura = await obtenerFactura(facturaId, false);
   return factura?.estado ?? null;
 }

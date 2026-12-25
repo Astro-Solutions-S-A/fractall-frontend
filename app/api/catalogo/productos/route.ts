@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { fetchAutenticado } from '@/lib/api/fetch';
+import { respuestaErrorBff } from '@/lib/api/permiso';
 
 export async function GET(req: NextRequest) {
   // BFF guard — verify session cookie exists before proxying
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   const res = await fetchAutenticado(`/catalogo/productos?${backendParams.toString()}`);
 
   if (!res.ok) {
-    return new NextResponse(null, { status: res.status });
+    return respuestaErrorBff(res);
   }
 
   const body: unknown = await res.json();

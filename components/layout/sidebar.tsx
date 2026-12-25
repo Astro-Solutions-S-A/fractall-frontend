@@ -20,18 +20,22 @@ import {
 } from '@/components/ui/dropdown-menu';
 
 const NAV_ITEMS = [
-  { href: '/facturas', label: 'Facturas', Icon: Receipt },
-  { href: '/clientes', label: 'Clientes', Icon: Users },
-  { href: '/productos', label: 'Productos', Icon: Package },
-  { href: '/empresa', label: 'Empresa', Icon: Buildings },
+  { href: '/facturas', label: 'Facturas', Icon: Receipt, permiso: 'factura.ver' },
+  { href: '/clientes', label: 'Clientes', Icon: Users, permiso: 'cliente.ver' },
+  { href: '/productos', label: 'Productos', Icon: Package, permiso: 'producto.ver' },
+  { href: '/empresa', label: 'Empresa', Icon: Buildings, permiso: 'empresa.ver_configuracion' },
+  // Reportes (reporte.ver) y Usuarios (usuario.ver) no tienen pantallas en la web todavía.
 ];
 
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
+  const { perfil } = useSesion();
+  // Solo cosmético (ADR-067): el backend es quien autoriza.
+  const items = NAV_ITEMS.filter((i) => perfil.permisos.includes(i.permiso));
 
   return (
     <nav className="px-2 py-4 space-y-1">
-      {NAV_ITEMS.map(({ href, label, Icon }) => {
+      {items.map(({ href, label, Icon }) => {
         const activo = pathname.startsWith(href);
         return (
           <Link

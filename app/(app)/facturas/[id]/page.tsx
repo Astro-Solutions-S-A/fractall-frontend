@@ -327,21 +327,25 @@ export default async function FacturaDetallePage({ params }: PageProps) {
         )}
 
         {puedeEmitirNotaCreditoODebito && (
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/facturas/${id}/nota-debito/nueva`}>
-              <NotePencil size={16} className="mr-1.5" />
-              Nota de débito
-            </Link>
-          </Button>
+          <ConPermiso codigo="factura.crear">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/facturas/${id}/nota-debito/nueva`}>
+                <NotePencil size={16} className="mr-1.5" />
+                Nota de débito
+              </Link>
+            </Button>
+          </ConPermiso>
         )}
 
         {puedeEmitirNotaCreditoODebito && (
-          <Button asChild variant="outline" size="sm">
-            <Link href={`/facturas/${id}/nota-credito/nueva`}>
-              <Receipt size={16} className="mr-1.5" />
-              Nota de crédito
-            </Link>
-          </Button>
+          <ConPermiso codigo="factura.anular">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/facturas/${id}/nota-credito/nueva`}>
+                <Receipt size={16} className="mr-1.5" />
+                Nota de crédito
+              </Link>
+            </Button>
+          </ConPermiso>
         )}
       </div>
     </div>

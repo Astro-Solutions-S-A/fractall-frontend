@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { obtenerCliente } from '@/lib/api/clientes';
 import { CaretLeft } from '@phosphor-icons/react/dist/ssr';
+import { ConPermiso } from '@/components/con-permiso';
 import { FormularioEditar } from './formulario-editar';
 
 interface PageProps {
@@ -42,7 +43,24 @@ export default async function ClienteDetallePage({ params }: PageProps) {
         </Link>
       </nav>
 
-      <FormularioEditar cliente={cliente} />
+      <ConPermiso
+        codigo="cliente.editar"
+        fallback={
+          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+            <dt className="text-grafito">Identificación</dt>
+            <dd className="text-tinta">{cliente.numeroIdentificacion}</dd>
+            <dt className="text-grafito">Teléfono</dt>
+            <dd className="text-tinta">{cliente.telefono ?? '—'}</dd>
+            <dt className="text-grafito">Email</dt>
+            <dd className="text-tinta">{cliente.email ?? '—'}</dd>
+            <dd className="col-span-2 text-xs text-grafito pt-2">
+              Solo lectura: su rol no permite editar clientes.
+            </dd>
+          </dl>
+        }
+      >
+        <FormularioEditar cliente={cliente} />
+      </ConPermiso>
     </div>
   );
 }

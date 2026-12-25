@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FilePdf, FileCode, CircleNotch } from '@phosphor-icons/react';
 import { toast } from 'sonner';
+import { MENSAJE_SIN_PERMISO, esSinPermiso } from '@/lib/api/sin-permiso';
 
 interface BotonDescargaProps {
   facturaId: string;
@@ -23,6 +24,11 @@ export function BotonDescarga({ facturaId, tipo, etiqueta }: BotonDescargaProps)
     setDescargando(true);
     try {
       const res = await fetch(RUTAS[tipo](facturaId));
+      if (esSinPermiso(res)) {
+        const body = await res.json().catch(() => null);
+        toast.error(typeof body?.mensaje === 'string' ? body.mensaje : MENSAJE_SIN_PERMISO);
+        return;
+      }
       if (!res.ok) {
         toast.error('No se pudo descargar el documento. Intente de nuevo.');
         return;
