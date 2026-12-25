@@ -34,9 +34,13 @@ USER nextjs
 # process.env.PORT automáticamente, así que un valor distinto en runtime ya
 # alcanza para levantar en otro puerto sin tocar código.
 ENV PORT=3355
+# Docker sets HOSTNAME to the container id and server.js binds to it;
+# without this the healthcheck cannot reach the server on loopback.
+ENV HOSTNAME=0.0.0.0
+# 127.0.0.1, not localhost: on Alpine localhost resolves to ::1 and server.js listens on IPv4 only.
 EXPOSE 3355
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
-    CMD wget -qO- http://localhost:${PORT}/api/health || exit 1
+    CMD wget -qO- http://127.0.0.1:${PORT}/api/health || exit 1
 
 CMD ["node", "server.js"]

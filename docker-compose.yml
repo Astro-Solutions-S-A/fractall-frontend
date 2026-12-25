@@ -31,10 +31,12 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=${PORT:-3355}
+      # Listen on all container interfaces; the host still publishes only 127.0.0.1.
+      - HOSTNAME=0.0.0.0
       - BACKEND_URL=${BACKEND_URL}
       - COOKIE_SECRET=${COOKIE_SECRET}
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:${PORT:-3355}/api/health"]
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:${PORT:-3355}/api/health"]
       interval: 15s
       timeout: 5s
       start_period: 20s
