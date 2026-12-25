@@ -30,14 +30,21 @@ app/
                    desde Client Components
 ```
 
-## Despliegue — `infra/`
+## Despliegue
 
-Este repo se despliega como subcarpeta `frontend/` dentro del `docker-compose.yml` que ya existe en el repositorio del backend — **no incluye su propio `docker-compose.yml`**. `infra/` contiene los snippets a fusionar a mano:
+El frontend se despliega con el `docker-compose.yml` de este repo, separado del compose del backend. Ambos comparten la red Docker externa `fractall_borde` (ADR-069), que debe crearse una vez en el host antes de levantar cualquiera de los dos:
 
-- `infra/docker-compose.frontend.snippet.yml` — bloque del servicio `frontend` para pegar en el `docker-compose.yml` del backend.
-- `infra/Caddyfile.snippet` — los dos bloques de dominio para pegar en el `Caddyfile` existente.
+```bash
+docker network create fractall_borde
+docker compose up -d --build
+```
 
-`COOKIE_SECRET` se define en el `.env` que ya vive junto a **ese** `docker-compose.yml` (el del backend) — no en el `.env` de este repo, que es solo para `npm run dev` local. Generar con `openssl rand -base64 32`.
+Variables requeridas (entorno de Dokploy, o `.env` junto al `docker-compose.yml`):
+
+- `BACKEND_URL=http://fractall-backend:8080` — URL interna del backend; nunca una URL pública.
+- `COOKIE_SECRET` — generar con `openssl rand -base64 32`.
+
+El puerto se publica solo en `127.0.0.1` (`3355` por defecto); el único ingreso es Cloudflare Tunnel. `infra/Caddyfile.snippet` es histórico: Caddy no se usa.
 
 ## Nota de seguridad — `npm audit`
 

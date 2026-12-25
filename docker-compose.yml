@@ -3,13 +3,14 @@
 #
 # USO:
 #   1. Copiar .env.example → .env y completar los valores.
-#   2. docker compose up --build
+#   2. docker network create fractall_borde   (una sola vez por host)
+#   3. docker compose up --build
 #
 # BACKEND_URL:
 #   Apuntar a la URL del backend. Ejemplos:
-#     https://frac-stag.astro-solutions.net   (backend público en staging)
-#     http://app:8080                          (cuando corre junto al backend en la misma red)
+#     http://fractall-backend:8080             (despliegue: red fractall_borde, ADR-069)
 #     http://host.docker.internal:8088         (backend en el host fuera de Docker)
+#   En despliegue nunca se usa una URL pública.
 #
 # PORT:
 #   Puerto en el que escucha el contenedor, tanto para el mapeo de puertos
@@ -17,9 +18,9 @@
 #   Se publica solo en 127.0.0.1: en la VM el único ingreso es Cloudflare
 #   Tunnel (cloudflared en el host → http://127.0.0.1:3355), nunca 0.0.0.0.
 #
-# PRODUCCIÓN INTEGRADA:
-#   Cuando el backend se mueva a red_interna exclusivamente, usar
-#   infra/docker-compose.frontend.snippet.yml fusionado en el compose del backend.
+# RED fractall_borde (ADR-069):
+#   Red externa compartida solo entre este `frontend` y el `app` del backend
+#   (alias `fractall-backend`). PostgreSQL y Vault nunca se unen a ella.
 # ─────────────────────────────────────────────────────────────────────────────
 
 services:
@@ -28,6 +29,9 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:${PORT:-3355}:${PORT:-3355}"
+    networks:
+      - default
+      - fractall_borde
     environment:
       - NODE_ENV=production
       - PORT=${PORT:-3355}
@@ -41,3 +45,8 @@ services:
       timeout: 5s
       start_period: 20s
       retries: 3
+
+networks:
+  fractall_borde:
+    name: fractall_borde
+    external: true

@@ -29,11 +29,11 @@ frontend/src/lib/
 ```json
 // package.json
 "scripts": {
-  "generate:types": "openapi-typescript https://frac-stag.astro-solutions.net/v3/api-docs -o src/lib/api/types.generated.ts"
+  "generate:types": "openapi-typescript $BACKEND_URL/v3/api-docs -o src/lib/api/types.generated.ts"
 }
 ```
 
-**Matiz importante:** este script corre en tiempo de desarrollo/build en la máquina del desarrollador, no en runtime de la aplicación desplegada. Usar la URL pública de staging aquí **no** contradice la regla de que `BACKEND_URL` en runtime debe ser siempre el nombre de servicio interno (`http://<servicio-backend>:8080`) — son dos cosas distintas: un script de desarrollador leyendo un contrato una vez, versus tráfico de producción entre contenedores.
+**Matiz importante:** este script corre en tiempo de desarrollo en la máquina del desarrollador, no en runtime de la aplicación desplegada. Los tipos se generan contra un backend local, por ejemplo `BACKEND_URL=http://localhost:8088 npm run generate:types`. En despliegue, `BACKEND_URL` es la URL interna `http://fractall-backend:8080` (ADR-069).
 
 ---
 

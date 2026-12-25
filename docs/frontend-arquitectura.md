@@ -2,7 +2,7 @@
 
 > Documento complementario a `arquitectura-facturacion-electronica-cr.md`, `plan-fases-release-1.md` y `endpoints-faltantes-frontend.md`. Registra las decisiones de arquitectura del frontend Next.js — no de diseño visual (ver `frontend-disenno.md`) ni de inventario de pantallas (ver `frontend-paginas.md`).
 
-**Stack confirmado:** Next.js (App Router), desplegado en el mismo Docker Compose/Dokploy que el backend, en subdominio propio: `https://fractall.astro-solutions.net/`.
+**Stack confirmado:** Next.js (App Router), desplegado con Dokploy con su propio Docker Compose, separado del backend, en subdominio propio: `https://fractall.app/`.
 
 ---
 
@@ -10,11 +10,11 @@
 
 **Decisión central:** el navegador nunca habla directamente con el backend Spring. Next.js actúa como intermediario autenticado entre el navegador y el API.
 
-Justificación: consistente con la decisión ya cerrada en la arquitectura de backend de que `red_interna` es `internal: true` y PostgreSQL/Vault son "inalcanzables desde internet incluso ante un error de configuración de firewall" (sección 9.2 del documento de arquitectura). El backend hoy rompe ese patrón al estar expuesto públicamente para pruebas de desarrollo — con el frontend en producción, se extiende el mismo principio de aislamiento:
+Justificación: consistente con el principio de aislamiento de la arquitectura de backend, según el cual PostgreSQL/Vault deben ser "inalcanzables desde internet incluso ante un error de configuración de firewall" (sección 9.2 del documento de arquitectura). El backend no tiene ruta pública (ADR-060) — con el frontend en producción, se extiende el mismo principio de aislamiento:
 
-- El backend se mueve a **solo `red_interna`** una vez cerrada la v1 del frontend (ver sección 5, transición planeada).
-- Next.js se une a **ambas redes** (`red_publica` + `red_interna`), igual que el `reverse-proxy`.
-- Los Route Handlers de Next.js son los únicos que llaman al backend, usando el nombre de servicio interno de Docker (`http://app:8080`), **nunca** una URL pública — incluso mientras el backend siga siendo públicamente alcanzable durante la transición.
+- El backend no tiene exposición pública; PostgreSQL y Vault quedan fuera del alcance del frontend.
+- Next.js y el `app` del backend comparten la red dedicada `fractall_borde` (ADR-069); el frontend conserva además su red `default`.
+- Los Route Handlers de Next.js son los únicos que llaman al backend, usando la URL interna de Docker (`http://fractall-backend:8080` en despliegue), **nunca** una URL pública.
 
 ### Manejo de sesión
 
@@ -29,7 +29,7 @@ Justificación: consistente con la decisión ya cerrada en la arquitectura de ba
 
 | Operación | Mecanismo | Por qué |
 |---|---|---|
-| **Lectura inicial de página** (listados, detalle de factura, perfil) | **Server Component**, llamando al backend directo (`http://app:8080`) | Ya corre en el servidor de Next.js — no hay razón para saltar a un Route Handler propio solo para volver a saltar al backend. Es una llamada servidor-a-servidor dentro de `red_interna`. El HTML llega ya poblado con datos, sin parpadeo de carga inicial. |
+| **Lectura inicial de página** (listados, detalle de factura, perfil) | **Server Component**, llamando al backend directo (`http://fractall-backend:8080`) | Ya corre en el servidor de Next.js — no hay razón para saltar a un Route Handler propio solo para volver a saltar al backend. Es una llamada servidor-a-servidor dentro de `fractall_borde`. El HTML llega ya poblado con datos, sin parpadeo de carga inicial. |
 | **Mutaciones** (crear factura, crear producto, login, reenviar) | **Server Actions** (`"use server"`) colocadas junto al formulario | Manejan el `set-cookie` de sesión de forma nativa en el flujo de respuesta HTTP — evita sincronizar cookies `httpOnly` manualmente desde JavaScript de cliente. |
 | **Interactividad de cliente** (buscador CABYS mientras se escribe, autocompletar cliente, polling de estado de factura recién enviada) | **Route Handlers** (`app/api/**`) + **TanStack Query** desde un Client Component | El Client Component no puede leer cookies `httpOnly` ni llamar al backend directamente sin exponer la URL interna. |
 
@@ -82,45 +82,43 @@ Skeletons mientras el Server Component resuelve datos; estados vacíos tratados 
 
 ---
 
-## 5. Despliegue — Docker Compose / Caddy
+## 5. Despliegue — Docker Compose / Cloudflare Tunnel
 
-### 5.1 Caddyfile
+### 5.1 Ingreso
 
-```
-# Backend — público temporalmente, mientras se termina la v1 del frontend.
-# Al cerrar esta fase: quitar este bloque completo y mover `app` a red_interna
-# exclusivamente en docker-compose.yml — sin tocar el bloque de fractall.astro-solutions.net.
-frac-stag.astro-solutions.net {
-    reverse_proxy app:8080
-}
-
-# Frontend — Next.js, el único punto de entrada público permanente.
-fractall.astro-solutions.net {
-    reverse_proxy frontend:3000
-}
-```
+El único ingreso es Cloudflare Tunnel: `cloudflared` en el host envía `fractall.app` a `http://127.0.0.1:3355`. No se usa Caddy y el backend no tiene ruta pública.
 
 ### 5.2 Servicio `frontend` en `docker-compose.yml`
 
+El frontend tiene su propio `docker-compose.yml`. La red `fractall_borde` es externa y se crea antes, una vez por host: `docker network create fractall_borde` (ADR-069).
+
 ```yaml
+services:
   frontend:
-    build: ./frontend
+    build: .
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PORT:-3355}:${PORT:-3355}"
+    networks:
+      - default
+      - fractall_borde
     environment:
       - NODE_ENV=production
-      - BACKEND_URL=http://app:8080          # nombre interno de Docker, nunca la URL pública
-      - COOKIE_SECRET=${COOKIE_SECRET}        # para firmar/cifrar las cookies httpOnly de sesión
-    networks:
-      - red_publica
-      - red_interna
-    depends_on:
-      app:
-        condition: service_healthy
-    deploy:
-      resources:
-        limits:
-          cpus: "0.5"
-          memory: 1G      # punto de partida — medir tras el primer despliegue real, no darlo por definitivo
+      - PORT=${PORT:-3355}
+      - HOSTNAME=0.0.0.0                    # escucha en el contenedor; el host solo publica 127.0.0.1
+      - BACKEND_URL=${BACKEND_URL}          # en despliegue: http://fractall-backend:8080
+      - COOKIE_SECRET=${COOKIE_SECRET}      # para firmar/cifrar las cookies httpOnly de sesión
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:${PORT:-3355}/api/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+networks:
+  fractall_borde:
+    name: fractall_borde
+    external: true
 ```
 
 ### 5.3 `frontend/Dockerfile`
@@ -163,16 +161,12 @@ Requiere `output: 'standalone'` en `next.config.js` y una ruta `app/api/health/r
 
 **Construcción en arquitectura ARM:** la VM Ampere A1 es `arm64` nativo. Construir desde una máquina `amd64` sin `docker buildx --platform linux/arm64` produce una imagen incompatible que falla al arrancar — mismo riesgo ya identificado para el backend.
 
-### 5.4 Variable de entorno del backend — desde el día uno
+### 5.4 Variable de entorno del backend
 
 ```
-BACKEND_URL=http://app:8080
+BACKEND_URL=http://fractall-backend:8080
 ```
-Nunca la URL pública del backend, ni siquiera mientras esté expuesto para pruebas — así, el día que se cierre a `red_interna` exclusivamente, el cambio es solo en `docker-compose.yml` (quitar el mapeo de puerto público de `app`), cero líneas de código de frontend a modificar.
-
-### 5.5 Transición pendiente — mitigación mientras el backend siga público
-
-Mientras dure el periodo de transición (backend público + frontend en desarrollo), aplicar **rate limiting básico en Caddy** sobre rutas sensibles del backend público (`/auth/login`, `/auth/registro`) — protección adicional contra fuerza bruta directa al API, independiente del bloqueo por intentos fallidos ya implementado en el backend (`usuario.bloqueada_hasta`, sección 3.4 del documento de arquitectura).
+Nunca la URL pública del backend. `fractall-backend` es el alias del servicio `app` en la red `fractall_borde`, a la que PostgreSQL y Vault no se unen.
 
 ---
 

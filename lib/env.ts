@@ -3,10 +3,9 @@
 // por aquí, para que un cambio futuro (ej. agregar timeout por defecto,
 // cabeceras comunes) se haga en un solo lugar.
 //
-// Ver docs/frontend-arquitectura.md, sección 5.4: siempre el nombre de
-// servicio interno de Docker (http://app:8080), nunca la URL pública,
-// incluso durante el periodo en que el backend sigue siendo públicamente
-// alcanzable para pruebas.
+// Ver docs/frontend-arquitectura.md, sección 5.4: en despliegue siempre la
+// URL interna http://fractall-backend:8080 (red Docker fractall_borde,
+// ADR-069), nunca una URL pública.
 
 export function obtenerBackendUrl(): string {
   const url = process.env.BACKEND_URL;
